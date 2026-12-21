@@ -1,0 +1,20 @@
+/* Sheru live premium mobile */
+body{background:linear-gradient(180deg,#0d1f16,#f4f1e6 340px)!important;padding-bottom:86px!important}
+.hero{color:#fff}.hero p{color:#d8e6dc}.wrap{max-width:980px}
+.balance-bar{border-radius:0 0 22px 22px}
+.card,.wide-card,.stat{border-radius:18px!important;box-shadow:0 6px 20px rgba(20,40,25,.08)}
+.tabs{top:auto!important;position:static!important;background:transparent!important}
+#sheruAuth{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 20%,#1d4d33,#08170f 70%);display:flex;align-items:center;justify-content:center;padding:18px;color:#fff}
+#sheruAuth .box{width:min(430px,100%);background:rgba(255,255,255,.97);color:#17251c;border-radius:26px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#sheruAuth h2{margin:0;font-size:1.9rem}#sheruAuth input{width:100%;padding:14px;margin:7px 0;border:1.5px solid #d8d3c2;border-radius:14px;font-size:1rem}
+#sheruAuth button{width:100%;padding:14px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:800;font-size:1.05rem;margin-top:8px}
+#sheruAuth .ghost{background:#eef2ee;color:#17251c}#sheruAuth .err{color:#c0392b;font-weight:700;min-height:22px}
+#sheruBar{position:sticky;top:0;z-index:60;background:#0d1f16;color:#ffd75e;display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-weight:700;font-size:.9rem}
+#sheruBar button{background:#ffd75e;border:0;border-radius:99px;padding:6px 13px;font-weight:800}
+#announce{background:#fff3cd;border:1px solid #f2b705;border-radius:14px;padding:11px 14px;margin:10px 0;font-weight:700;display:none}
+#bottomNav{position:fixed;left:10px;right:10px;bottom:10px;z-index:80;background:rgba(13,31,22,.96);backdrop-filter:blur(10px);border-radius:22px;display:grid;grid-template-columns:repeat(5,1fr);padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+#bottomNav button{background:transparent;border:0;color:#cfe3d5;font-weight:800;font-size:.78rem;padding:8px 2px;border-radius:15px}
+#bottomNav button.on{background:#ffd75e;color:#17251c}
+.livebox{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 20px rgba(20,40,25,.08)}
+.livebox table{width:100%;border-collapse:collapse}.livebox td,.livebox th{padding:8px;border-bottom:1px solid #eee;text-align:left}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)!important}.hero{padding-top:16px}.avatar-ring{width:118px;height:118px}.avatar-ring svg{width:112px;height:112px}}

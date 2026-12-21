@@ -1,0 +1,60 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sheru Bhai Admin</title><style>
+body{font-family:system-ui;background:#0d1f16;color:#17251c;margin:0;padding:16px}.wrap{max-width:1100px;margin:auto}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0}h1{color:#ffd75e}input,button{padding:11px;border-radius:11px;border:1px solid #ccc;margin:4px}
+button{background:#16a34a;color:#fff;border:0;font-weight:800;cursor:pointer}.red{background:#dc2626}.gold{background:#f2b705;color:#000}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.stat{background:#eef7f0;border-radius:14px;padding:14px}
+label{font-size:.85rem;font-weight:700;display:block}label input{width:92%}
+</style></head><body><div class="wrap"><h1>🦁 Sheru Bhai Admin Panel</h1>
+<div class="card" id="loginBox"><h3>Admin Login</h3><input id="email" placeholder="Admin email" value="quicksolutionns@gmail.com"><input id="pass" type="password" placeholder="Password"><button id="login">Login</button><p id="msg"></p></div>
+<div id="panel" style="display:none">
+<div class="card"><div class="grid" id="stats"></div><button onclick="loadAll()">🔄 Refresh</button> <button class="gold" onclick="auth.signOut();location.reload()">Logout</button></div>
+<div class="card"><h3>👥 Users</h3><input id="search" placeholder="Nam/email/phone khujo" style="width:70%"><div id="users"></div></div>
+<div class="card"><h3>💸 Withdraw Requests</h3><div id="withdraws"></div></div>
+<div class="card"><h3>🏆 Leaderboard Top 10</h3><div id="rank"></div></div>
+<div class="card"><h3>⚙️ Settings (sob control)</h3><div class="grid" id="setGrid"></div><button id="saveSet">💾 Settings Save</button></div>
+<div class="card"><h3>📢 Announcement</h3><input id="ann" style="width:75%" placeholder="Sobar jonno notice"><button id="saveAnn">Publish</button></div>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script><script>
+firebase.initializeApp(window.FIREBASE_CONFIG);var auth=firebase.auth(),db=firebase.firestore(),USERS=[],SET={};
+var FIELDS=[["startBalance","Start balance"],["priceMult","Dam multiplier"],["incomeMult","Income multiplier"],["expenseMult","Khoroch multiplier"],["referBonus","Refer bonus"],["commissionRate","Commission %"],["commissionCap","Commission cap/day"],["withdrawMin","Withdraw min ৳"],["weeklyCap","Weekly cap ৳"],["prizes","Prize list (comma)"]];
+function fmt(n){return "৳"+Math.round(n||0).toLocaleString("en-IN");}
+document.getElementById("login").onclick=async function(){
+ try{var c=await auth.signInWithEmailAndPassword(email.value.trim(),pass.value);
+  var ok=c.user.email==="quicksolutionns@gmail.com";
+  if(!ok){var a=await db.collection("admins").doc(c.user.uid).get();ok=a.exists;}
+  if(!ok){msg.textContent="⛔ Admin na";await auth.signOut();return;}
+  loginBox.style.display="none";panel.style.display="block";loadAll();
+ }catch(e){msg.textContent=e.message;}};
+async function loadAll(){
+ var u=await db.collection("sheru_users").get();USERS=[];u.forEach(function(d){USERS.push(Object.assign({id:d.id},d.data()));});
+ var w=await db.collection("sheru_withdraws").orderBy("createdAt","desc").limit(50).get();
+ var pend=0,wrows="";w.forEach(function(d){var x=d.data();if(x.status==="pending")pend++;
+  wrows+="<tr><td>"+x.name+"</td><td>৳"+x.amountReal+"</td><td>"+x.bkash+"</td><td>"+x.status+"</td><td>"+(x.status==="pending"?'<button onclick="wd(\''+d.id+'\',\'paid\')">✅ Paid</button><button class="red" onclick="wd(\''+d.id+'\',\'rejected\')">❌ Reject</button>':"")+"</td></tr>";});
+ withdraws.innerHTML="<table><tr><th>Nam</th><th>Taka</th><th>bKash</th><th>Status</th><th></th></tr>"+wrows+"</table>";
+ stats.innerHTML=[["Mot User",USERS.length],["Pending Withdraw",pend],["Banned",USERS.filter(function(x){return x.banned;}).length],["Top Score",fmt(Math.max.apply(null,USERS.map(function(x){return x.score||0;}).concat([0]))) ]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><br>'+x[0]+'</div>';}).join("");
+ renderUsers();
+ var top=USERS.slice().sort(function(a,b){return (b.score||0)-(a.score||0);}).slice(0,10);
+ rank.innerHTML="<table>"+top.map(function(x,i){return "<tr><td>"+(i+1)+"</td><td>"+x.name+"</td><td>Lv "+x.level+"</td><td>"+fmt(x.score)+"</td></tr>";}).join("")+"</table>";
+ var s=await db.collection("sheru_settings").doc("config").get();SET=s.exists?s.data():{};
+ setGrid.innerHTML=FIELDS.map(function(f){return '<label>'+f[1]+'<input id="set_'+f[0]+'" value="'+(SET[f[0]]!==undefined?SET[f[0]]:"")+'"></label>';}).join("");
+ ann.value=SET.announcement||"";
+}
+function renderUsers(){var q=(search.value||"").toLowerCase();
+ var list=USERS.filter(function(x){return !q||JSON.stringify(x).toLowerCase().indexOf(q)>-1;});
+ users.innerHTML="<table><tr><th>Nam</th><th>Email/Phone</th><th>Balance</th><th>Level</th><th>Refer</th><th>Action</th></tr>"+
+ list.map(function(x){return "<tr><td>"+x.name+(x.banned?" ⛔":"")+"</td><td>"+x.email+"<br>"+(x.phone||"")+"</td><td>"+fmt(x.balance)+"</td><td>"+x.level+"</td><td>"+x.referCode+"</td><td>"+
+ '<button onclick="adj(\''+x.id+'\')">💰 Balance</button><button class="'+(x.banned?"":"red")+'" onclick="ban(\''+x.id+'\','+(!x.banned)+')">'+(x.banned?"Unban":"Ban")+'</button></td></tr>';}).join("")+"</table>";}
+search.oninput=renderUsers;
+window.adj=async function(id){var x=USERS.find(function(u){return u.id===id;});var v=prompt(x.name+" er notun balance (game taka):",x.balance);if(v===null)return;
+ await db.collection("sheru_users").doc(id).update({balance:+v,adminBalance:+v});loadAll();};
+window.ban=async function(id,on){if(confirm(on?"Ban korba?":"Unban korba?")){await db.collection("sheru_users").doc(id).update({banned:on});loadAll();}};
+window.wd=async function(id,st){await db.collection("sheru_withdraws").doc(id).update({status:st});loadAll();};
+saveSet.onclick=async function(){var o={};FIELDS.forEach(function(f){var v=document.getElementById("set_"+f[0]).value;o[f[0]]=f[0]==="prizes"?v:(+v);});
+ await db.collection("sheru_settings").doc("config").set(o,{merge:true});alert("✅ Settings save hoise");};
+saveAnn.onclick=async function(){await db.collection("sheru_settings").doc("config").set({announcement:ann.value},{merge:true});alert("📢 Publish hoise");};
+</script></body></html>
