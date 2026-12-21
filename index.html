@@ -3051,7 +3051,7 @@ ensureV3(); applyLook();
   /* daily expenses */
   var _nextDay=nextDay;
   nextDay=function(manual){ ensureHard(); _nextDay(manual);
-    var exp=400+levelInfo(S.xp).level*400;
+    var exp=Math.round((120+levelInfo(S.xp).level*90)*Math.min(1,0.35+(S.day||1)/120));
     S.balance-=exp; toast("🧾 Daily khoroch (khabar/bill) -"+fmt(exp)+" · Bet/share limit reset!");
     renderAll(false);
   };
@@ -3103,8 +3103,10 @@ ensureV3(); applyLook();
       {icon:"🔧",name:"Maintenance / Meramot",amt:800+Math.round(base*0.0018)+cc*3000},
       {icon:"🧾",name:"Tax / License / Trade Fee",amt:600+shops*1000+Math.round(base*0.0009)}
     ];
-    lines.forEach(function(l){l.amt=Math.round(l.amt);});
-    return {lines:lines,total:lines.reduce(function(a,l){return a+l.amt;},0)};
+    /* Expense scale: khub olpo diye suru, din + business/building/staff barle aste aste bare */
+    var scale=Math.min(1,0.15+Math.min(0.45,(S.day||1)/200)+Math.min(0.25,shops*0.035)+Math.min(0.15,bl*0.025+cc*0.04)+Math.min(0.1,staff*0.008));
+    lines.forEach(function(l){l.amt=Math.max(50,Math.round(l.amt*scale));});
+    return {lines:lines,scale:scale,total:lines.reduce(function(a,l){return a+l.amt;},0)};
   }
   function loanOptions(){
     var lvl=levelInfo(S.xp).level, cs=S.creditScore||650;
@@ -3209,7 +3211,7 @@ ensureV3(); applyLook();
     var kb=$("khorochBox");
     if(kb) kb.innerHTML='<div class="wide-card"><h3>🧾 Monthly Khoroch (Proti 30 Din Auto Katbe)</h3>'+
       (closed?'<p style="color:#c1121f"><b>🚫 DOKAN BONDHO! Kisti miss er karone din '+S.shopClosedUntil+' porjonto bondho warning. Loan shodh koro!</b></p>':"")+
-      '<p>Porer bill: <b>Din '+nextBillDay+'</b> ('+(nextBillDay-S.day)+' din baki) · Anumanik khoroch: <b>'+fmt(exp.total)+'/mash</b></p>'+
+      '<p>Porer bill: <b>Din '+nextBillDay+'</b> ('+(nextBillDay-S.day)+' din baki) · Anumanik khoroch: <b>'+fmt(exp.total)+'/mash</b> · Expense level: <b>'+Math.round((exp.scale||1)*100)+'%</b> (suru te olpo, din/business barle barbe)</p>'+
       '<table style="width:100%;text-align:left">'+exp.lines.map(function(l){return '<tr><td>'+l.icon+' '+l.name+'</td><td style="text-align:right"><b>'+fmt(l.amt)+'</b></td></tr>';}).join("")+'</table>'+
       (S.balance<exp.total?'<p style="color:#c1121f"><b>⚠️ Balance bill er cheye kom! Loan nao ba income barao — naile dokan bondho warning asbe.</b></p>':'<p>✅ Balance diye porer bill dewa jabe.</p>')+
       (S.expenseHistory.length?'<h4>📜 Agের Bill Statement</h4>'+S.expenseHistory.map(function(h){return '<div class="lb-row"><span class="who">Mash '+h.month+' · Din '+h.day+(h.missed?' · ⚠️ miss':'')+'</span><b>-'+fmt(h.total)+'</b></div>';}).join(""):'<p class="section-note">Ekhono kono mash sesh hoy nai — 30 din hole prothom bill katbe.</p>')+
@@ -3337,7 +3339,7 @@ ensureV3(); applyLook();
     if(S.hungryDays===undefined) S.hungryDays=0;
     if(!S.lastDaySummary) S.lastDaySummary=null;
   }
-  function foodCost(days){ ensureFood(); return S.familySize*PER_PERSON*(days||1); }
+  function foodCost(days){ ensureFood(); var sc=Math.min(1,0.4+((S.day||1)/90)*0.6); return Math.round(S.familySize*PER_PERSON*sc*(days||1)); }
   function incomeFactor(){
     ensureFood();
     if(S.health>=70) return 1;

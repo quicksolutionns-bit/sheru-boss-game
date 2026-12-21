@@ -18,3 +18,33 @@ body{background:linear-gradient(180deg,#0d1f16,#f4f1e6 340px)!important;padding-
 .livebox{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 20px rgba(20,40,25,.08)}
 .livebox table{width:100%;border-collapse:collapse}.livebox td,.livebox th{padding:8px;border-bottom:1px solid #eee;text-align:left}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)!important}.hero{padding-top:16px}.avatar-ring{width:118px;height:118px}.avatar-ring svg{width:112px;height:112px}}
+
+/* === Global mobile menu / drawer / tutorial === */
+.tabs,.tab-group-label{display:none!important}
+#sheruBar{gap:6px;flex-wrap:wrap}
+#sheruBar .barBtns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+#sheruBar .barBtns button{padding:7px 11px}
+#menuDrawer{position:fixed;inset:0;z-index:120;background:rgba(5,18,11,.62);display:none}
+#menuDrawer.open{display:block}
+#menuDrawer .sheet{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:#fffdf4;border-radius:26px 26px 0 0;padding:18px 16px 96px;box-shadow:0 -18px 50px rgba(0,0,0,.35)}
+#menuDrawer h3{margin:4px 0 12px;font-size:1.25rem}
+.menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.menuGrid button{border:1.5px solid #e3dcc4;background:#fff;border-radius:18px;padding:14px 6px;font-weight:800;font-size:.86rem;color:#17251c;min-height:74px}
+.menuGrid button.on{background:#0d1f16;color:#ffd75e;border-color:#0d1f16}
+.menuGrid button small{display:block;font-weight:600;color:#6b7a6e;margin-top:4px;font-size:.72rem}
+.menuGrid button.on small{color:#cfe3d5}
+#guideCard{background:linear-gradient(135deg,#0d1f16,#1d4d33);color:#fff;border-radius:20px;padding:16px;margin:14px 0}
+#guideCard h3{margin:0 0 10px;color:#ffd75e}
+.guideSteps{display:grid;grid-template-columns:1fr;gap:8px}
+.guideSteps button{text-align:left;border:0;border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:.95rem}
+.guideSteps button b{color:#ffd75e}
+#tutorial{position:fixed;inset:0;z-index:900;background:rgba(5,18,11,.78);display:none;align-items:center;justify-content:center;padding:18px}
+#tutorial.open{display:flex}
+#tutorial .box{background:#fffdf4;border-radius:26px;padding:24px;max-width:460px;width:100%;color:#17251c}
+#tutorial h2{margin:0 0 12px}
+#tutorial .step{background:#fff;border:1.5px solid #e9e2c9;border-radius:16px;padding:12px 14px;margin:8px 0;font-weight:700}
+#tutorial .row{display:flex;gap:10px;margin-top:16px}
+#tutorial .row button{flex:1;padding:14px;border:0;border-radius:14px;font-weight:900;font-size:1rem}
+#tutorial .start{background:#16a34a;color:#fff}#tutorial .skip{background:#eef2ee;color:#17251c}
+.autoNote{background:#e8f7ee;border:1.5px solid #16a34a;color:#14532d;border-radius:14px;padding:10px 14px;font-weight:800;margin:10px 0;text-align:center}
+@media(max-width:640px){.menuGrid{grid-template-columns:repeat(3,1fr)}#bottomNav button{font-size:.74rem}}

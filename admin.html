@@ -13,6 +13,7 @@ label{font-size:.85rem;font-weight:700;display:block}label input{width:92%}
 <div class="card"><h3>👥 Users</h3><input id="search" placeholder="Nam/email/phone khujo" style="width:70%"><div id="users"></div></div>
 <div class="card"><h3>💸 Withdraw Requests</h3><div id="withdraws"></div></div>
 <div class="card"><h3>🏆 Leaderboard Top 10</h3><div id="rank"></div></div>
+<div class="card"><h3>👫 Refer System (Real)</h3><div id="referStats"></div><h4>Commission / Bonus Log (kar theke koto)</h4><div id="commLog"></div><h4>⚠️ Same Device Fraud Check</h4><div id="fraudBox"></div></div>
 <div class="card"><h3>⚙️ Settings (sob control)</h3><div class="grid" id="setGrid"></div><button id="saveSet">💾 Settings Save</button></div>
 <div class="card"><h3>📢 Announcement</h3><input id="ann" style="width:75%" placeholder="Sobar jonno notice"><button id="saveAnn">Publish</button></div>
 </div></div>
@@ -43,6 +44,24 @@ async function loadAll(){
  var s=await db.collection("sheru_settings").doc("config").get();SET=s.exists?s.data():{};
  setGrid.innerHTML=FIELDS.map(function(f){return '<label>'+f[1]+'<input id="set_'+f[0]+'" value="'+(SET[f[0]]!==undefined?SET[f[0]]:"")+'"></label>';}).join("");
  ann.value=SET.announcement||"";
+ /* refer real data */
+ try{
+  var cq=await db.collection("sheru_commissions").limit(100).get();var comms=[];
+  cq.forEach(function(d){comms.push(Object.assign({id:d.id},d.data()));});
+  var byName={};USERS.forEach(function(x){byName[x.id]=x.name;});
+  var totBonus=comms.filter(function(c){return c.type==="bonus";}).reduce(function(a,c){return a+(c.amount||0);},0);
+  var totComm=comms.filter(function(c){return c.type!=="bonus";}).reduce(function(a,c){return a+(c.amount||0);},0);
+  var referrers={};USERS.forEach(function(x){if(x.referredBy)referrers[x.referredBy]=(referrers[x.referredBy]||0)+1;});
+  referStats.innerHTML='<div class="grid">'+[["Refer diye join",USERS.filter(function(x){return x.referredBy;}).length],["Mot Bonus",fmt(totBonus)],["Mot Commission",fmt(totComm)],["Pending Claim",comms.filter(function(c){return !c.claimed;}).length]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><br>'+x[0]+'</div>';}).join("")+'</div>'+
+   "<table><tr><th>Referrer</th><th>Code</th><th>Direct Team</th></tr>"+
+   USERS.filter(function(x){return referrers[x.id];}).map(function(x){return "<tr><td>"+x.name+"</td><td>"+x.referCode+"</td><td>"+referrers[x.id]+"</td></tr>";}).join("")+"</table>"+
+   "<p>Bonus/commission %/cap change: niche Settings e Refer bonus, Commission %, Commission cap.</p>";
+  commLog.innerHTML="<table><tr><th>Kar theke</th><th>Kar kache</th><th>Gen</th><th>Type</th><th>Taka</th><th>Status</th><th></th></tr>"+
+   comms.slice(0,50).map(function(c){return "<tr><td>"+(c.fromName||byName[c.fromUid]||c.fromUid)+"</td><td>"+(byName[c.toUid]||c.toUid)+"</td><td>"+c.gen+"</td><td>"+c.type+"</td><td>"+fmt(c.amount)+"</td><td>"+(c.claimed?"✅ claimed":"⏳ pending")+"</td><td>"+(c.claimed?"":'<button class="red" onclick="cancelComm(\''+c.id+'\')">Cancel</button>')+"</td></tr>";}).join("")+"</table>";
+  var dev={};USERS.forEach(function(x){if(x.deviceId){dev[x.deviceId]=dev[x.deviceId]||[];dev[x.deviceId].push(x);}});
+  var dup=Object.keys(dev).filter(function(k){return dev[k].length>1;});
+  fraudBox.innerHTML=dup.length?dup.map(function(k){return "<p>⚠️ Ek device e "+dev[k].length+" account: "+dev[k].map(function(x){return x.name+" ("+x.email+")";}).join(", ")+"</p>";}).join(""):"<p>✅ Same device duplicate nai.</p>";
+ }catch(e){referStats.textContent="Refer load hoy nai: "+e.message;}
 }
 function renderUsers(){var q=(search.value||"").toLowerCase();
  var list=USERS.filter(function(x){return !q||JSON.stringify(x).toLowerCase().indexOf(q)>-1;});
@@ -54,6 +73,7 @@ window.adj=async function(id){var x=USERS.find(function(u){return u.id===id;});v
  await db.collection("sheru_users").doc(id).update({balance:+v,adminBalance:+v});loadAll();};
 window.ban=async function(id,on){if(confirm(on?"Ban korba?":"Unban korba?")){await db.collection("sheru_users").doc(id).update({banned:on});loadAll();}};
 window.wd=async function(id,st){await db.collection("sheru_withdraws").doc(id).update({status:st});loadAll();};
+window.cancelComm=async function(id){if(confirm("Ei commission/bonus cancel korba? User pabe na.")){await db.collection("sheru_commissions").doc(id).update({claimed:true,cancelled:true});loadAll();}};
 saveSet.onclick=async function(){var o={};FIELDS.forEach(function(f){var v=document.getElementById("set_"+f[0]).value;o[f[0]]=f[0]==="prizes"?v:(+v);});
  await db.collection("sheru_settings").doc("config").set(o,{merge:true});alert("✅ Settings save hoise");};
 saveAnn.onclick=async function(){await db.collection("sheru_settings").doc("config").set({announcement:ann.value},{merge:true});alert("📢 Publish hoise");};
