@@ -874,3 +874,902 @@ setInterval(injectFun,4000);
 setTimeout(injectFun,800);
 window.SHERU_FUN={inject:injectFun,surprise:surprise,celebrate:celebrate,quests:QUESTS};
 })();
+
+/* === CLEAN HOME: sudhu dorkari jinish, baki Menu > More panel e === */
+(function(){
+"use strict";
+function lang(){return window.SHERU_GLOBAL?window.SHERU_GLOBAL.lang():"en";}
+function L(en,bn,hi){var l=lang();return l==="en"?en:l==="hi"?hi:bn;}
+function ensureMore(){
+ var home=document.getElementById("panel-home");if(!home)return null;
+ var more=document.getElementById("panel-more");
+ if(!more){
+  more=document.createElement("section");more.className="panel";more.id="panel-more";
+  home.parentNode.insertBefore(more,home.nextSibling);
+  var nav=document.querySelector(".tabs");
+  if(nav&&!nav.querySelector('[data-tab="more"]')){
+   var btn=document.createElement("button");btn.className="tab-btn";
+   btn.setAttribute("data-tab","more");btn.textContent="🧩 More / Guide";
+   btn.onclick=function(){
+    document.querySelectorAll(".tab-btn").forEach(function(b){b.classList.remove("active");});
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active");});
+    btn.classList.add("active");more.classList.add("active");cleanHome();
+    window.scrollTo({top:0,behavior:"smooth"});};
+   nav.appendChild(btn);
+  }
+ }
+ var head=document.getElementById("moreHead");
+ if(!head){head=document.createElement("div");head.id="moreHead";head.className="livebox";
+  more.prepend(head);}
+ var hh='<h3>🧩 '+L("More — Guide, Work, Calculator","More — Guide, Kaj, Calculator","More — Guide, Kaam, Calculator")+'</h3><p>'+
+  L("Everything extra lives here, so Home stays clean.","Baki sob ekhane ache, tai Home clean thake.","Baaki sab yahan hai, isliye Home clean rehta hai.")+'</p>';
+ if(head.innerHTML!==hh)head.innerHTML=hh;
+ return more;
+}
+function moveToMore(node,more){
+ if(!node||!more||node.parentNode===more)return;
+ if(node.id){var old=more.querySelector("#"+CSS.escape(node.id));
+  if(old&&old!==node)old.remove();}
+ more.appendChild(node);
+}
+var cleaning=false;
+function cleanHome(){
+ if(cleaning)return;cleaning=true;
+ try{
+ var home=document.getElementById("panel-home");if(!home)return;
+ var more=ensureMore();if(!more)return;
+ /* hero: description bad, balance/level thakuk */
+ var hero=home.querySelector(".home-hero");
+ if(hero){var ps=hero.querySelectorAll("p");if(ps.length>1)ps[0].style.display="none";}
+ /* stats: joma profit card bad (auto-collect hoy) */
+ var stats=home.querySelector(".home-stats");
+ if(stats){var hs=stats.querySelectorAll(".hstat");
+  hs.forEach(function(h,i){h.style.display=i<4?"":"none";});}
+ /* lomba section gula More e */
+ ["guideCard","expenseCard","smallBizBox","sohojCard"].forEach(function(id){
+  moveToMore(document.getElementById(id),more);});
+ /* guide grid + tar heading */
+ var grid=home.querySelector(".guide-grid");
+ if(grid){var gh=grid.previousElementSibling;moveToMore(gh,more);moveToMore(grid,more);}
+ /* calculator (next-goal calc-box ta home e thakbe, porer ta More e) */
+ var calcs=home.querySelectorAll(".calc-box");
+ calcs.forEach(function(c,i){if(i>0)moveToMore(c,more);});
+ /* 7-diner guide mission + directory search */
+ Array.prototype.slice.call(home.children).forEach(function(el){
+  if(el.tagName==="H3")moveToMore(el,more);
+ });
+ Array.prototype.slice.call(home.querySelectorAll(".dir-item")).forEach(function(el){moveToMore(el,more);});
+ moveToMore(document.getElementById("dirSearch"),more);
+ moveToMore(document.getElementById("dirList"),more);
+ /* Grow Path short: chart + reinvest + lomba description bad */
+ var grow=document.getElementById("growCard");
+ if(grow&&grow.parentNode!==home)home.appendChild(grow);
+ if(grow){
+  grow.classList.add("growShort");
+  var gp=grow.querySelector("p");if(gp)gp.style.display="none";
+  grow.querySelectorAll("h4").forEach(function(h){
+   h.style.display="none";if(h.nextElementSibling)h.nextElementSibling.style.display="none";});
+  var rb=grow.querySelector("#btnReinvest");if(rb)rb.style.display="none";
+ }
+ /* Quest short: story/challenge/spin/streak/achievement bad (hr er por sob) */
+ var fun=document.getElementById("funCard");
+ if(fun&&fun.parentNode!==home)home.appendChild(fun);
+ if(fun){var hr=fun.querySelector("hr");
+  if(hr){var n=hr;while(n){var nx=n.nextElementSibling;n.style.display="none";n=nx;}}}
+ /* Quick Work / Shop / Menu button */
+ var quick=document.getElementById("homeQuick");
+ if(!quick){quick=document.createElement("div");quick.id="homeQuick";home.appendChild(quick);}
+ var qh='<button id="hqWork">💪 '+L("Work — Earn Now","Kaj — Ekhn Income","Kaam — Abhi Income")+'</button>'+
+  '<button id="hqShop">🛒 '+L("Shop","Dokan / Bazar","Dukaan")+'</button>'+
+  '<button id="hqMenu">☰ '+L("All Sections","Sob Section","Saare Section")+'</button>';
+ if(quick.innerHTML!==qh){quick.innerHTML=qh;
+  quick.querySelector("#hqWork").onclick=function(){gotoMore("sohojCard");};
+  quick.querySelector("#hqShop").onclick=function(){
+   var b=document.querySelector('.tab-btn[data-tab="bazar"]');if(b)b.click();
+   window.scrollTo({top:0,behavior:"smooth"});};
+  quick.querySelector("#hqMenu").onclick=function(){
+   var m=document.getElementById("btnMenu");if(m)m.click();};
+ }
+ /* order: hero > stats > quick > next goal > grow > quest */
+ [hero,document.getElementById("realClock"),stats,quick,document.getElementById("bossStrip"),home.querySelector(".calc-box"),grow,fun].forEach(function(el){
+  if(el&&el.parentNode===home)home.appendChild(el);});
+ }finally{cleaning=false;}
+}
+function gotoMore(anchor){
+ cleanHome();
+ var b=document.querySelector('.tab-btn[data-tab="more"]');if(b)b.click();
+ setTimeout(function(){var t=document.getElementById(anchor);
+  if(t)t.scrollIntoView({behavior:"smooth"});},90);
+}
+/* bottom nav Work -> More panel er kaj section */
+document.addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest("#bottomNav button"):null;
+ if(b&&b.dataset.i==="2"){e.preventDefault();e.stopPropagation();gotoMore("sohojCard");}
+},true);
+/* sohoj card stale hole refresh (kaj korar por render hole) */
+var _ra3=window.renderAll;
+window.renderAll=function(p){_ra3(p);setTimeout(function(){
+ var more=document.getElementById("panel-more");
+ var sohoj=document.getElementById("sohojCard");
+ if(more&&more.classList.contains("active")&&sohoj&&typeof window.injectSohoj==="function"){
+  sohoj.remove();window.injectSohoj();}
+ cleanHome();},90);};
+setInterval(cleanHome,900);
+setTimeout(cleanHome,700);
+window.SHERU_CLEAN_HOME={clean:cleanHome,gotoMore:gotoMore};
+})();
+
+/* === REAL-TIME CLOCK: 1 game day = 1 real hour, no skip === */
+(function(){
+"use strict";
+var DAY_REAL_SEC=3600; /* 1 game din = 1 real ghonta */
+try{window.DAY_SECONDS=DAY_REAL_SEC;}catch(e){}
+function lang(){return window.SHERU_GLOBAL?window.SHERU_GLOBAL.lang():"en";}
+function L(en,bn,hi){var l=lang();return l==="en"?en:l==="hi"?hi:bn;}
+function todayStr(){var d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+/* skip bondho: manual nextDay call block */
+var _ndReal=window.nextDay;
+window.nextDay=function(manual){
+ if(manual){if(typeof toast==="function")toast("⏰ "+L(
+  "No skipping! 1 game day = 1 real hour. Income & building progress happen with real time.",
+  "Skip hobe na! 1 game din = 1 real ghonta. Income/build real somoy onujayi hobe.",
+  "Skip nahi hoga! 1 game din = 1 real ghanta. Income/build real time se hoga."));return;}
+ return _ndReal(false);};
+function removeSkip(){
+ var b=document.getElementById("btnNextDay");if(b)b.remove();
+ document.querySelectorAll("button").forEach(function(x){
+  if(/Porer Din|Next Day|Agla Din/.test(x.textContent||"")&&x.id!=="btnNextDay")x.style.display="none";});
+ /* purono text update */
+ document.querySelectorAll(".sub,.section-note,p,small").forEach(function(el){
+  if(el.children.length)return;var tx=el.textContent||"";
+  if(/Proti 60 second|Every 60 seconds|Har 60 second/.test(tx))
+   el.textContent="⏰ "+L("1 game day = 1 real hour · no skipping","1 game din = 1 real ghonta · skip nai","1 game din = 1 real ghanta · skip nahi");
+  else if(/60 second/.test(tx))
+   el.textContent=tx.replace(/\(60 second\)/g,"").replace(/60 second/g,L("1 real hour","1 real ghonta","1 real ghanta"));
+ });
+ /* build countdown e real minute */
+ document.querySelectorAll(".build-queue .build-card, .build-card").forEach(function(el){
+  el.querySelectorAll("p,small,div,span").forEach(function(n){
+   if(n.children.length)return;var tx=n.textContent||"";
+   var m=tx.match(/(\d+)\s*(din|day|days)\s*(baki|left)?/i);
+   if(m&&!/min/.test(tx)&&/baki|left|countdown|cholche/i.test(tx))
+    n.textContent=tx+" (~"+(parseInt(m[1],10)*60)+" min real)";
+  });});
+}
+function clockCard(){
+ var home=document.getElementById("panel-home");if(!home||typeof S==="undefined"||!S)return;
+ var card=document.getElementById("realClock");
+ if(!card){card=document.createElement("div");card.id="realClock";
+  var hero=home.querySelector(".home-hero");
+  if(hero)hero.after(card);else home.prepend(card);}
+ var remain=Math.max(0,DAY_REAL_SEC-(typeof dayProgress!=="undefined"?dayProgress:0));
+ var mm=Math.floor(remain/60),ss=Math.floor(remain%60);
+ var now=new Date();
+ var hh=String(now.getHours()).padStart(2,"0"),mi=String(now.getMinutes()).padStart(2,"0");
+ var html='<span>🕐 <b>'+hh+":"+mi+'</b> · '+L("Game Day","Game Din","Game Din")+' <b>'+S.day+'</b></span>'+
+  '<span>⏳ '+L("Next day in","Porer din","Agla din")+' <b>'+mm+"m "+String(ss).padStart(2,"0")+'s</b></span>'+
+  '<span>💰 '+L("Income every real hour · offline income counts (max 7 days)","Proti real ghontay income · offline income o hobe (max 7 din)","Har real ghante income · offline income bhi (max 7 din)")+'</span>';
+ if(card.innerHTML!==html)card.innerHTML=html;
+}
+function dailyReset(){
+ if(typeof S==="undefined"||!S)return;
+ var td=todayStr();
+ if(S.realDate&&S.realDate!==td){
+  S.workDay={day:S.day,done:{},count:0};
+  S.spinDay=-1;S.adDay=-1;S.adCount=0;
+  S.challengeClaimDay=-1;S.streakClaimDay=-1;
+  S.loginStreak=(S.loginStreak||0)+1;
+  if(typeof toast==="function")toast("📅 "+L("New real day! Daily tasks & spin reset. Streak: ",
+   "Notun real din! Daily task & spin reset. Streak: ",
+   "Naya real din! Daily task & spin reset. Streak: ")+S.loginStreak+" 🔥");
+ }
+ S.realDate=td;
+}
+var applying=false;
+function applyElapsed(sec,offline){
+ if(applying||typeof S==="undefined"||!S||sec<=0)return 0;
+ var total=(S.dayProgressSec||0)+sec;
+ var days=Math.floor(total/DAY_REAL_SEC);
+ var capped=Math.min(days,7); /* offline max 7 din income */
+ applying=true;
+ var _toast=window.toast;window.toast=function(){};
+ try{for(var i=0;i<capped;i++)_ndReal(false);}finally{window.toast=_toast;applying=false;}
+ try{dayProgress=total-days*DAY_REAL_SEC;}catch(e){}
+ S.dayProgressSec=total-days*DAY_REAL_SEC;
+ if(capped>0){
+  if(window.SHERU_GLOBAL&&window.SHERU_GLOBAL.autoCollect)window.SHERU_GLOBAL.autoCollect(false);
+  if(typeof toast==="function")toast("⏰ "+(offline?L("While you were away: ","Tumi na thakay: ","Tum nahi the, tab: "):"")+
+   "<b>"+capped+" "+L("game day(s) passed","game din gelo","game din gaye")+"</b> · "+
+   L("income & building progress added","income & build progress jog holo","income & build progress jud gaya")+
+   (days>7?" ("+L("max 7 days","max 7 din","max 7 din")+")":""));
+  if(typeof renderAll==="function")renderAll(false);
+ }
+ return capped;
+}
+var lastTick=Date.now();
+function tick(){
+ removeSkip();dailyReset();
+ if(typeof S==="undefined"||!S){lastTick=Date.now();return;}
+ var now=Date.now();
+ /* offline / ghum theke fera: lastRealTs theke hisab */
+ if(!S.lastRealTs){S.lastRealTs=now;}
+ var gap=(now-lastTick)/1000;
+ if(gap>20){ /* tab bondho/ghume chilo — original interval choleni */
+  applyElapsed(gap,true);
+ }else if(!document.hidden){
+  /* visible: original interval dayProgress baray; ekhane sudhu save kori */
+  S.dayProgressSec=(typeof dayProgress!=="undefined"?dayProgress:0);
+ }
+ S.lastRealTs=now;lastTick=now;
+ var bar=document.getElementById("dayBar");
+ if(bar)bar.style.width=Math.min(100,(S.dayProgressSec||0)/DAY_REAL_SEC*100)+"%";
+ clockCard();
+}
+/* prothom load: offline hisab */
+setTimeout(function(){
+ removeSkip();dailyReset();
+ if(typeof S!=="undefined"&&S&&S.lastRealTs){
+  var sec=(Date.now()-S.lastRealTs)/1000;
+  if(sec>120)applyElapsed(sec,true);
+ }
+ if(typeof S!=="undefined"&&S)S.lastRealTs=Date.now();
+ lastTick=Date.now();clockCard();
+ if(window.SHERU_LIVE&&window.SHERU_LIVE.save)window.SHERU_LIVE.save();
+},1800);
+setInterval(tick,5000);
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden){if(typeof S!=="undefined"&&S){S.lastRealTs=Date.now();
+   S.dayProgressSec=(typeof dayProgress!=="undefined"?dayProgress:0);}
+  if(window.SHERU_LIVE&&window.SHERU_LIVE.save)window.SHERU_LIVE.save();}
+ else tick();});
+window.SHERU_REALTIME={applyElapsed:applyElapsed,daySec:DAY_REAL_SEC,
+ remain:function(){return Math.max(0,DAY_REAL_SEC-((typeof S!=="undefined"&&S&&S.dayProgressSec)||0));}};
+})();
+
+/* === CLEAN MENU v2: grouped categories + search + guide, home sudhu dorkari === */
+(function(){
+"use strict";
+function lang(){return window.SHERU_GLOBAL?window.SHERU_GLOBAL.lang():"en";}
+function L(en,bn,hi){var l=lang();return l==="en"?en:l==="hi"?hi:bn;}
+/* category: [icon, en,bn,hi, [tabIds]] ; item desc en/bn/hi */
+var CATS=[
+ ["🦁","Boss Life","Boss Life","Boss Life",[
+   ["bosslife","👑","Boss Life","Auction, entry, fame, palace","Auction, entry, fame, palace","Auction, entry, fame, palace"]]],
+ ["💰","Income","Income","Income",[
+   ["empire","🏭","Empire","Grow income big","Income boro koro","Income bada karo"],
+   ["business","💼","Business","Open shop, earn profit","Dokan khule profit kamao","Dukaan kholke profit kamao"],
+   ["building","🏢","Building","Rent income","Bhara theke income","Kiraye se income"],
+   ["taka","📈","Money / Bank","Shares & bank loan","Share ar bank loan","Share aur bank loan"],
+   ["refer","👫","Refer","Earn from friends","Bondhu theke income","Dosto se income"]]],
+ ["🛒","Shop","Dokan / Bazar","Dukaan",[
+   ["bazar","🛒","Shop","Buy food & things","Khabar ar jinish kino","Khana aur cheezein kharido"],
+   ["bet","🎲","Bet","Coin flip & spin","Coin flip ar spin","Coin flip aur spin"],
+   ["garage","🚗","Garage","Cars & tours","Gari ar tour","Car aur tour"]]],
+ ["🏗️","Build","Banano","Banana",[
+   ["sohor","🏙️","City","Roads, school, tax","Rasta, school, tax","Road, school, tax"],
+   ["boss","👑","Boss Power","Guards & fights","Guard ar fight","Guard aur fight"],
+   ["mission","🎯","Mission","Daily rewards","Daily reward","Daily reward"]]],
+ ["👨‍👩‍👧","Family","Poribar","Parivar",[
+   ["family","👨‍👩‍👧","Family","Family needs & food","Poribarer dorkar ar khabar","Parivar ki zaroorat aur khana"],
+   ["khoroch","🧾","Expenses","Bills, loan, refer","Bill, loan, refer","Bill, loan, refer"],
+   ["more","🧩","Guide / Work","Steps, work, calculator","Step, kaj, calculator","Step, kaam, calculator"]]],
+ ["👤","Profile","Profile","Profile",[
+   ["home","🏠","Home","Balance & next goal","Balance ar next goal","Balance aur next goal"],
+   ["profile","👤","Profile","Your account","Tomar account","Tumhara account"],
+   ["wallet","👛","Wallet","Withdraw prize","Prize withdraw","Prize withdraw"],
+   ["rank","🏆","Rank","Top 10 prize","Top 10 prize","Top 10 prize"],
+   ["sajao","🎨","Dress Sheru","Suit & glasses","Suit ar choshma","Suit aur chashma"],
+   ["reel","🎬","Reel","Share cards","Share card","Share card"]]]
+];
+var BN_NAME={bosslife:"Boss Life",empire:"Empire",business:"Business",building:"Building",taka:"Taka / Bank",refer:"Refer",bazar:"Bazar",bet:"Bet",garage:"Garage",sohor:"Sohor",boss:"Boss Power",mission:"Mission",family:"Poribar",khoroch:"Khoroch",more:"Guide / Kaj",home:"Home",profile:"Profile",wallet:"Wallet",rank:"Rank",sajao:"Sheru Sajao",reel:"Reel"};
+var HI_NAME={bosslife:"Boss Life",empire:"Empire",business:"Business",building:"Building",taka:"Paisa / Bank",refer:"Refer",bazar:"Dukaan",bet:"Bet",garage:"Garage",sohor:"Sheher",boss:"Boss Power",mission:"Mission",family:"Parivar",khoroch:"Kharcha",more:"Guide / Kaam",home:"Home",profile:"Profile",wallet:"Wallet",rank:"Rank",sajao:"Sheru Sajao",reel:"Reel"};
+function gotoId(id){
+ var b=document.querySelector('.tab-btn[data-tab="'+id+'"]');
+ if(b)b.click();
+ var d=document.getElementById("menuDrawer");if(d)d.classList.remove("open");
+ window.scrollTo({top:0,behavior:"smooth"});
+ document.querySelectorAll("#bottomNav button").forEach(function(x){
+  x.classList.toggle("on",x.dataset.go===id);});
+}
+function buildDrawer(){
+ var drawer=document.getElementById("menuDrawer");if(!drawer)return;
+ var sheet=drawer.querySelector(".sheet");if(!sheet)return;
+ var active=document.querySelector(".tab-btn.active");
+ var activeId=active?active.getAttribute("data-tab"):"home";
+ var html='<div class="menuHead"><h3>☰ '+L("All Sections","Sob Section","Saare Section")+'</h3>'+
+  '<button id="menuClose" aria-label="Close">✕</button></div>'+
+  '<input id="menuSearch" type="search" placeholder="🔍 '+
+   L("Search: shop, income, family…","Khujo: dokan, income, poribar…","Khojo: dukaan, income, parivar…")+'">'+
+  '<div class="menuGuide">'+
+   '<button data-go2="more">1️⃣ 💪 '+L("Work","Kaj","Kaam")+'</button>'+
+   '<button data-go2="bazar">2️⃣ 🛒 '+L("Shop","Dokan","Dukaan")+'</button>'+
+   '<button data-go2="empire">3️⃣ 💰 '+L("Income","Income","Income")+'</button>'+
+   '<button data-go2="sohor">4️⃣ 🏙️ '+L("City","Sohor","Sheher")+'</button></div>';
+ var seen={};
+ CATS.forEach(function(cat){
+  var items=cat[4].filter(function(it){
+   if(seen[it[0]])return false;seen[it[0]]=1;
+   return !!document.querySelector('.tab-btn[data-tab="'+it[0]+'"]');});
+  if(!items.length)return;
+  html+='<div class="menuCat"><h4>'+cat[0]+" "+L(cat[1],cat[2],cat[3])+'</h4><div class="menuGrid2">';
+  items.forEach(function(it){
+   var name=lang()==="bn"?(BN_NAME[it[0]]||it[2]):lang()==="hi"?(HI_NAME[it[0]]||it[2]):it[2];
+   var desc=L(it[3],it[4],it[5]);
+   html+='<button data-go2="'+it[0]+'" class="'+(it[0]===activeId?"on":"")+
+    '" data-search="'+(it[2]+" "+(BN_NAME[it[0]]||"")+" "+desc).toLowerCase()+'">'+
+    '<span class="mi">'+it[1]+'</span><b>'+name+'</b><small>'+desc+'</small></button>';});
+  html+='</div></div>';});
+ html+='<p id="menuNone" style="display:none;text-align:center;font-weight:700">'+
+  L("Nothing found. Try: shop / income","Kisu pawa gelo na. Lekho: dokan / income","Kuch nahi mila. Likho: dukaan / income")+'</p>';
+ sheet.innerHTML=html;
+ sheet.querySelectorAll("[data-go2]").forEach(function(b){
+  b.onclick=function(){
+   if(b.dataset.go2==="more"&&window.SHERU_CLEAN_HOME){
+    drawer.classList.remove("open");window.SHERU_CLEAN_HOME.gotoMore("guideCard");}
+   else gotoId(b.dataset.go2);};});
+ var close=document.getElementById("menuClose");
+ if(close)close.onclick=function(){drawer.classList.remove("open");};
+ var search=document.getElementById("menuSearch");
+ if(search)search.oninput=function(){
+  var q=search.value.trim().toLowerCase(),any=false;
+  sheet.querySelectorAll(".menuCat").forEach(function(catEl){
+   var catAny=false;
+   catEl.querySelectorAll("[data-go2]").forEach(function(b){
+    var show=!q||b.dataset.search.indexOf(q)>-1;
+    b.style.display=show?"":"none";if(show){catAny=true;any=true;}});
+   catEl.style.display=catAny?"":"none";});
+  var none=document.getElementById("menuNone");
+  if(none)none.style.display=any?"none":"block";};
+}
+/* Menu button: grouped drawer khulbe (purono flat grid bad) */
+var btn=document.getElementById("btnMenu");
+if(btn)btn.onclick=function(){
+ buildDrawer();
+ document.getElementById("menuDrawer").classList.add("open");};
+/* Home aro clean: Grow/Quest home theke More e (home = balance/level/clock/today/goal/3 action) */
+function homeOnly(){
+ var home=document.getElementById("panel-home");if(!home)return;
+ var more=document.getElementById("panel-more");if(!more)return;
+ ["growCard","funCard"].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el&&el.parentNode!==more)more.appendChild(el);
+  if(el){el.style.display="";el.querySelectorAll("hr").forEach(function(h){
+   var n=h;while(n){var nx=n.nextElementSibling;n.style.display="";n=nx;}});}});
+ /* duplicate/clutter: hero lomba description, joma profit stat lukano thakuk */
+ var hero=home.querySelector(".home-hero");
+ if(hero){var ps=hero.querySelectorAll("p");
+  ps.forEach(function(p,i){if(i===0)p.style.display="none";});}
+ var stats=home.querySelector(".home-stats");
+ if(stats)stats.querySelectorAll(".hstat").forEach(function(h,i){
+  h.style.display=i<4?"":"none";});
+}
+setInterval(homeOnly,900);setTimeout(homeOnly,800);
+window.SHERU_MENU2={open:function(){buildDrawer();
+ document.getElementById("menuDrawer").classList.add("open");},build:buildDrawer};
+})();
+
+/* === BOSS LIFE: auction / boss entry / bodyguard / palace+garage / helicopter / family drama / fame-respect ===
+   White-lion boss fantasy, kintu hard economy: sob kichur dam ache, fame diye sponsor income bare,
+   respect diye rival voy pay. State: S.bossLife (cloud save e state JSON er sathei jay). */
+(function(){
+"use strict";
+function lang(){return window.SHERU_GLOBAL?window.SHERU_GLOBAL.lang():"en";}
+function L(en,bn,hi){var l=lang();return l==="en"?en:l==="hi"?hi:bn;}
+function pick(a){var l=lang();return l==="en"?a[0]:l==="hi"?a[2]:a[1];}
+function cnt(o){var t=0;for(var k in (o||{}))t+=o[k]||0;return t;}
+function lvl(){return typeof levelInfo==="function"?levelInfo(S.xp).level:1;}
+function clamp100(n){return Math.max(0,Math.min(100,Math.round(n)));}
+
+var RIVALS=[["🐯 Tiger Tanvir"],["🐺 Wolf Wasim"],["🦏 Rhino Rony"],["🐘 Elephant Emran"],["🦊 Fox Faruk"]];
+/* lot: base dam hard economy onujayi; minLevel = kon level theke auction e asbe */
+var LOTS=[
+ {id:"chain",icon:"⛓️🕶️",min:1,base:60000,fame:4,respect:2,xp:6,look:{chain:"#f2b705",glasses:"#141414"},
+  name:["Gold Chain + Sunglasses","Gold Chain + Sunglass","Gold Chain + Sunglasses"],
+  desc:["The viral boss look. Auction hall goes quiet.","Viral boss look. Auction hall chup hoye jay.","Viral boss look. Auction hall chup ho jata hai."]},
+ {id:"suit",icon:"🤍👔",min:1,base:150000,fame:6,respect:3,xp:8,look:{suit:"#ffffff",chain:"#f2b705"},
+  name:["White & Gold Boss Suit","Sada-Sonali Boss Suit","Safed-Sunehra Boss Suit"],
+  desc:["White suit, gold trim — calm lion entry.","Sada suit, sonali kaj — shanto singho entry.","Safed suit, sunehri kaam — shaant sher entry."]},
+ {id:"vcar",icon:"🚗",min:2,base:800000,fame:8,respect:3,xp:12,carId:"sedan",
+  name:["Vintage Boss Car","Purono Din er Boss Gari","Purani Boss Car"],
+  desc:["Goes straight into your Garage collection.","Sorasori Garage collection e jabe.","Seedha Garage collection me jayegi."]},
+ {id:"plot",icon:"🏞️",min:3,base:5000000,fame:10,respect:5,xp:16,
+  name:["City Centre Plot","Sohor er Majhe Plot","Sheher ke Beech Plot"],
+  desc:["Everyone wanted this land. Sheru bids calmly.","Sobai ei jomi chaise. Sheru shanto vabe bid kore.","Sabko yeh zameen chahiye thi. Sheru shaanti se bid karta hai."]},
+ {id:"statue",icon:"🦁🗿",min:4,base:20000000,fame:14,respect:7,xp:22,
+  name:["Golden Lion Statue","Sonali Singho Murti","Sunehri Sher Murti"],
+  desc:["For the palace gate. Rivals bid in trillions, Sheru smiles.","Palace gate er jonno. Rival ra trillion bole, Sheru hase.","Palace gate ke liye. Rival trillion bolte hain, Sheru muskurata hai."]},
+ {id:"supercar",icon:"🏎️",min:5,base:300000000,fame:18,respect:8,xp:30,carId:"sports",
+  name:["Limited Supercar","Limited Supercar","Limited Supercar"],
+  desc:["One of one. Garage goal gets closer.","Matro ekta ache. Garage goal kache asbe.","Sirf ek hai. Garage goal paas aayega."]},
+ {id:"jet",icon:"🛩️",min:6,base:2000000000,fame:24,respect:10,xp:40,
+  name:["Private Jet","Private Jet","Private Jet"],
+  desc:["Ticket late? Sheru flies his own jet.","Ticket late? Sheru nijer jet e ure.","Ticket late? Sheru apne jet se udta hai."]},
+ {id:"airportshare",icon:"✈️",min:7,base:10000000000,fame:30,respect:14,xp:55,palaceId:"airport",
+  name:["Airport Ownership Share","Airport Malikana Share","Airport Malikana Share"],
+  desc:["The flight was late — so Sheru bought the airport.","Flight late chilo — tai Sheru airport tai kine nilo.","Flight late thi — isliye Sheru ne airport hi kharid liya."]}
+];
+var GUARD_TEAM=[
+ {id:"driver",icon:"🚘💪",price:200000,salary:800,power:8,max:2,respect:2,
+  name:["Driver + Guard","Driver + Guard","Driver + Guard"],
+  desc:["Drives the car, guards the boss.","Gari chalabe, boss ke pahara dibe.","Gaadi chalayega, boss ki hifazat karega."]},
+ {id:"squad",icon:"🕶️🕶️",price:1500000,salary:4000,power:30,max:3,respect:4,
+  name:["4-Man Guard Squad","4 Joner Guard Squad","4 Aadmi Guard Squad"],
+  desc:["Black suit, sunglasses, full convoy look.","Kalo suit, sunglass, full convoy look.","Kala suit, sunglasses, full convoy look."]},
+ {id:"white",icon:"🤍🛡️",price:10000000,salary:20000,power:80,max:2,respect:7,
+  name:["White Suit Security","Sada Suit Security","Safed Suit Security"],
+  desc:["Matches Sheru's white & gold entry.","Sheru r sada-sonali entry r sathe mile.","Sheru ki safed-sunehri entry se match karta hai."]},
+ {id:"elite",icon:"🦁👑",price:100000000,salary:150000,power:220,max:1,respect:12,
+  name:["Lion Guard Elite","Lion Guard Elite","Lion Guard Elite"],
+  desc:["The final wall. Rivals step back.","Shesh deyal. Rival ra pichiye jay.","Aakhri deewar. Rival peeche hat jate hain."]}
+];
+var PALACES=[
+ {id:"flat",icon:"🏠",price:2500000,rent:3000,fame:5,respect:2,
+  name:["Boss Flat","Boss Flat","Boss Flat"],desc:["First own home. Family sleeps in peace.","Prothom nijer bari. Poribar shanti te ghumay.","Pehla apna ghar. Parivar chain se sota hai."]},
+ {id:"house",icon:"🏡",price:20000000,rent:20000,fame:9,respect:4,
+  name:["Garden House","Bagan Bari","Bagh Wala Ghar"],desc:["Big gate, big garden, guard room.","Boro gate, boro bagan, guard room.","Bada gate, bada bagh, guard room."]},
+ {id:"palace",icon:"🏰",price:250000000,rent:200000,fame:16,respect:8,
+  name:["Sheru Palace","Sheru Palace","Sheru Palace"],desc:["Golden lion at the gate. City talks about it.","Gate e sonali singho. Sohor jure kotha.","Gate par sunehra sher. Sheher me charcha."]},
+ {id:"tower",icon:"🌆",price:3000000000,rent:1800000,fame:22,respect:11,
+  name:["Sheru Sky Tower","Sheru Sky Tower","Sheru Sky Tower"],desc:["Top floor is Sheru's. The city looks small.","Uporer floor Sheru r. Sohor choto lage.","Upar ki manzil Sheru ki. Sheher chhota lagta hai."]},
+ {id:"airport",icon:"✈️",price:15000000000,rent:8000000,fame:30,respect:15,
+  name:["Sheru International Airport","Sheru International Airport","Sheru International Airport"],
+  desc:["Ticket late hole airport tai nijer. Final goal!","Ticket late hole airport tai nijer. Final goal!","Ticket late ho to airport hi apna. Final goal!"]}
+];
+var GARAGE_GOALS=[1,3,5,8];
+var HELI=[
+ {id:"small",icon:"🚁💸",cost:500000,fame:6,happy:3,name:["Small Money Throw","Choto Taka Ura","Chhota Paisa Udana"]},
+ {id:"big",icon:"🚁💰",cost:5000000,fame:12,happy:6,name:["Big Money Rain","Boro Taka Brishti","Badi Paisa Baarish"]},
+ {id:"mega",icon:"🚁👑",cost:50000000,fame:22,happy:10,name:["Legend Money Storm","Legend Taka Jhor","Legend Paisa Toofan"]}
+];
+/* Boss Entry scene: protidin ekta, dialogue choice diye fame/respect */
+var ENTRIES=[
+ {icon:"🦁🕶️",title:["Auction Hall Entry","Auction Hall Entry","Auction Hall Entry"],
+  scene:["Rival shouts: 'Trillions! Gop gop dollars!' Sheru walks in, white suit, gold chain, calm smile.",
+         "Rival chillay: 'Trillion! Gop gop dollars!' Sheru sada suit, gold chain pore shanto hese dhuke.",
+         "Rival chillata hai: 'Trillion! Gop gop dollars!' Sheru safed suit, gold chain me shaant muskurakar aata hai."],
+  choices:[
+   {cost:0,fame:2,respect:4,line:["😌 'Shanti. Dam bollei hobe.' (Calm reply)","😌 'Shanti. Dam bollei hobe.'","😌 'Shaanti. Daam bolne se hoga.'"]},
+   {cost:50000,fame:6,respect:2,line:["🤍 White suit + gold chain entry show","🤍 Sada suit + gold chain entry show","🤍 Safed suit + gold chain entry show"]},
+   {cost:300000,fame:10,respect:3,line:["🚗 Supercar convoy with guard squad","🚗 Guard squad shoho supercar convoy","🚗 Guard squad ke saath supercar convoy"]}]},
+ {icon:"✈️🦁",title:["Airport Entry","Airport Entry","Airport Entry"],
+  scene:["Flight is late. Staff says sorry. Sheru looks at the airport and smiles calmly.",
+         "Flight late. Staff sorry bole. Sheru airport er dike takiye shanto hase.",
+         "Flight late hai. Staff sorry bolta hai. Sheru airport dekhkar shaant muskurata hai."],
+  choices:[
+   {cost:0,fame:1,respect:5,line:["😌 'Thik ache, cha khao.' (Wait calmly)","😌 'Thik ache, cha khao.'","😌 'Thik hai, chai piyo.'"]},
+   {cost:200000,fame:7,respect:2,line:["🥂 VIP lounge + full guard entry","🥂 VIP lounge + full guard entry","🥂 VIP lounge + full guard entry"]},
+   {cost:15000000000,fame:30,respect:15,palaceId:"airport",minLvl:6,
+    line:["👑 'Ticket late? Airport tai kine nao!'","👑 'Ticket late? Airport tai kine nao!'","👑 'Ticket late? Airport hi kharid lo!'"]}]},
+ {icon:"🏰🦁",title:["Palace Gate Entry","Palace Gate Entry","Palace Gate Entry"],
+  scene:["Crowd at the gate. A rival taunts: 'Show your power, Sheru!'",
+         "Gate e bhir. Rival bole: 'Power dekhao, Sheru!'",
+         "Gate par bheed. Rival bolta hai: 'Power dikhao, Sheru!'"],
+  choices:[
+   {cost:0,fame:2,respect:5,line:["😌 'Power dekhano lage na, bujha jay.'","😌 'Power dekhano lage na, bujha jay.'","😌 'Power dikhana nahi padta, samajh aata hai.'"]},
+   {cost:100000,fame:7,respect:3,line:["🕶️ Guard squad salute entry","🕶️ Guard squad salute entry","🕶️ Guard squad salute entry"]},
+   {cost:1000000,fame:13,respect:4,line:["🚁 Helicopter landing at the palace","🚁 Palace e helicopter landing","🚁 Palace me helicopter landing"]}]},
+ {icon:"👨‍👩‍👧🦁",title:["Family Function Entry","Poribarer Onushthan Entry","Parivar Function Entry"],
+  scene:["Relatives whisper: 'Sheru ki ekhn boro boss?' Sheru enters with family, calm and kind.",
+         "Attiyo ra bole: 'Sheru ki ekhn boro boss?' Sheru poribar niye shanto vabe dhuke.",
+         "Rishtedaar bolte hain: 'Sheru ab bada boss hai?' Sheru parivar ke saath shaant aata hai."],
+  choices:[
+   {cost:0,fame:1,respect:5,happy:3,line:["😌 Sobar sathe boshe cha khao","😌 Sobar sathe boshe cha khao","😌 Sabke saath baithkar chai piyo"]},
+   {cost:80000,fame:5,respect:3,happy:5,line:["🎁 Sob attiyo ke gift dao","🎁 Sob attiyo ke gift dao","🎁 Sab rishtedaaron ko gift do"]},
+   {cost:500000,fame:11,respect:4,happy:8,line:["🚗 Family convoy + boro onushthan","🚗 Family convoy + boro onushthan","🚗 Family convoy + bada function"]}]}
+];
+/* Family drama: protidin ekta, taka vs poribarer khushi */
+var DRAMAS=[
+ {icon:"💊",title:["Mother's Medicine","Ma er Osudh","Maa ki Dawai"],base:30000,
+  scene:["Mother needs medicine this week. Family is watching what Sheru does.",
+         "Ma er osudh lagbe ei soptahe. Poribar dekhtese Sheru ki kore.",
+         "Maa ko is hafte dawai chahiye. Parivar dekh raha hai Sheru kya karta hai."]},
+ {icon:"🛍️",title:["Wife's Shopping","Bou er Shopping","Biwi ki Shopping"],base:60000,
+  scene:["Bou wants a new saree for the family function. She asks softly, not loudly.",
+         "Bou poribarer onushthan er jonno notun sari chay. Aste kore bole, chilliye na.",
+         "Biwi parivar function ke liye nayi saree chahti hai. Dheere se bolti hai."]},
+ {icon:"🎒",title:["Child's School Fee","Bacchar School Fee","Bacche ki School Fee"],base:50000,
+  scene:["School fee deadline is near. Baccha says: 'Baba, ami boro hobo tomar moto.'",
+         "School fee er deadline kache. Baccha bole: 'Baba, ami tomar moto boro hobo.'",
+         "School fee ki deadline paas hai. Baccha bolta hai: 'Baba, main tumhari tarah bada hunga.'"]},
+ {icon:"🤲",title:["Relative Asks for Help","Attiyo Sahajjo Chay","Rishtedaar Madad Mangta Hai"],base:100000,
+  scene:["A poor relative asks for help. Giving builds respect, refusing saves money.",
+         "Gorib attiyo sahajjo chay. Dile somman bare, na dile taka bache.",
+         "Gareeb rishtedaar madad mangta hai. Dene se izzat badhti hai, na dene se paisa bachta hai."]},
+ {icon:"🏖️",title:["Family Tour Demand","Poribarer Tour Dabi","Parivar Tour ki Maang"],base:150000,
+  scene:["Family wants one tour together. Sheru is busy with empire — but family first?",
+         "Poribar ekta tour chay ekshathe. Sheru empire niye busy — kintu poribar age?",
+         "Parivar ek saath tour chahta hai. Sheru empire me busy hai — lekin parivar pehle?"]}
+];
+
+function ensure(){
+ if(typeof S==="undefined"||!S)return null;
+ if(!S.bossLife)S.bossLife={};
+ var b=S.bossLife;
+ if(b.fame===undefined)b.fame=0;
+ if(b.respect===undefined)b.respect=0;
+ b.won=b.won||{};b.team=b.team||{};b.palaces=b.palaces||{};b.garageClaimed=b.garageClaimed||{};
+ b.log=b.log||[];
+ if(b.lastDaySeen===undefined)b.lastDaySeen=S.day||1;
+ /* notun din: fame ektu kome (active thakte hobe), team salary na dile respect kome */
+ if((S.day||1)>b.lastDaySeen){
+  var diff=(S.day||1)-b.lastDaySeen;
+  if(b.fame>0)b.fame=Math.max(0,b.fame-diff);
+  if(teamCount()>0&&b.payDay!==undefined&&b.payDay<b.lastDaySeen&&b.salaryWarnDay!==b.lastDaySeen){
+   b.respect=Math.max(0,b.respect-2);b.salaryWarnDay=b.lastDaySeen;
+   pushLog(L("😕 Guard team salary was not paid — respect -2","😕 Guard team er salary dewa hoy nai — respect -2","😕 Guard team ki salary nahi di — respect -2"));}
+  b.lastDaySeen=S.day||1;
+ }
+ /* ajker auction lot */
+ if(!b.auction||b.auction.day!==(S.day||1)){
+  var pool=LOTS.filter(function(x){return x.min<=lvl()+1;});
+  var lot=pool[((S.day||1)-1)%pool.length];
+  b.auction={day:S.day||1,lotId:lot.id,bid:0,leader:"none",round:0,status:"open",gop:false,
+   rival:RIVALS[((S.day||1)-1)%RIVALS.length][0],
+   rivalMax:Math.round(lot.base*(1.3+Math.random()*1.1)),log:[]};
+ }
+ return b;
+}
+function pushLog(m){var b=S.bossLife;if(!b)return;b.log.unshift(m);b.log=b.log.slice(0,6);
+ if(S.news){S.news.unshift(m.replace(/<[^>]+>/g,""));S.news=S.news.slice(0,8);}}
+function teamCount(){return S&&S.bossLife?cnt(S.bossLife.team):0;}
+function teamPower(){var p=0;if(!S||!S.bossLife)return 0;
+ GUARD_TEAM.forEach(function(g){p+=(S.bossLife.team[g.id]||0)*g.power;});
+ if(S.guards)for(var k in S.guards)p+=(S.guards[k]||0)*10;
+ return p;}
+function teamSalary(){var s=0;if(!S||!S.bossLife)return 0;
+ GUARD_TEAM.forEach(function(g){s+=(S.bossLife.team[g.id]||0)*g.salary;});return s;}
+function palaceRent(){var r=0;if(!S||!S.bossLife)return 0;
+ PALACES.forEach(function(p){if(S.bossLife.palaces[p.id])r+=p.rent;});return r;}
+function collectionCount(){if(!S||!S.bossLife)return 0;
+ return cnt(S.bossLife.won)+cnt(S.bossLife.palaces)+cnt(S.cars);}
+function sponsorAmt(){var b=S.bossLife;
+ return Math.round((b.fame*120+b.respect*80)*lvl()+palaceRent());}
+function fameTier(f){
+ if(f>=80)return L("👑 Lion Legend","👑 Singho Legend","👑 Sher Legend");
+ if(f>=55)return L("🌟 City Star","🌟 Sohor er Star","🌟 Sheher ka Star");
+ if(f>=35)return L("🦁 Big Boss","🦁 Boro Boss","🦁 Bada Boss");
+ if(f>=15)return L("🕶️ Area Name","🕶️ Elakar Nam","🕶️ Ilaake ka Naam");
+ return L("☕ Rising Sheru","☕ Uthti Sheru","☕ Ubharta Sheru");}
+function addFame(f,r){var b=S.bossLife;b.fame=clamp100(b.fame+(f||0));b.respect=clamp100(b.respect+(r||0));}
+function payCost(cost){
+ if(cost<=0)return true;
+ if(S.balance<cost){if(typeof toast==="function")toast("😢 "+L("Not enough money, Boss! Need ","Taka kom, Boss! Lagbe ","Paise kam, Boss! Chahiye ")+fmt(cost));return false;}
+ spend(cost);return true;}
+function after(){if(typeof renderAll==="function")renderAll(true);render();}
+function lotById(id){return LOTS.filter(function(x){return x.id===id;})[0];}
+
+/* ---------- Auction ---------- */
+function bid(amount,gop){
+ var b=ensure();if(!b)return;var a=b.auction,lot=lotById(a.lotId);
+ if(a.status!=="open")return;
+ amount=Math.round(amount);
+ if(amount<=a.bid)amount=a.bid+Math.max(1000,Math.round(lot.base*0.1));
+ if(S.balance<amount){toast("😢 "+L("Bid is more than your balance: ","Bid balance er cheye beshi: ","Bid balance se zyada hai: ")+fmt(amount));return;}
+ a.bid=amount;a.leader="you";a.round++;if(gop)a.gop=true;
+ a.log.unshift("🦁 Sheru: "+(gop?"'Gop gop dollars!' ":"")+fmt(amount));
+ /* rival response: dam rivalMax par hole ba guard voy pele rival sore jay */
+ var intimidation=Math.min(0.25,teamPower()/800);
+ var fold=amount>=a.rivalMax||Math.random()<0.18+intimidation+(amount>lot.base*1.6?0.25:0);
+ if(fold){a.status="won-pending";
+  a.log.unshift(a.rival+" 😱 "+L("steps back! Sheru wins the bidding.","pichiye gelo! Sheru bid jite gelo.","peeche hat gaya! Sheru bid jeet gaya."));
+ }else{
+  var raise=Math.max(1000,Math.round(amount*(0.1+Math.random()*0.12)));
+  a.bid=amount+raise;a.leader="rival";
+  a.log.unshift(a.rival+": "+fmt(a.bid)+" 😤");
+ }
+ if(typeof sndCoin==="function")sndCoin();
+ after();
+}
+function claimWin(){
+ var b=ensure();if(!b)return;var a=b.auction,lot=lotById(a.lotId);
+ if(a.status!=="won-pending")return;
+ if(!payCost(a.bid))return;
+ a.status="won";b.won[lot.id]=(b.won[lot.id]||0)+1;
+ addFame(lot.fame,lot.respect+(a.gop?3:0));
+ if(lot.look&&S.look)for(var k in lot.look)S.look[k]=lot.look[k];
+ if(lot.carId){S.cars=S.cars||{};S.cars[lot.carId]=(S.cars[lot.carId]||0)+1;}
+ if(lot.palaceId)b.palaces[lot.palaceId]=1;
+ if(typeof addXp==="function")addXp(lot.xp);
+ if(typeof confetti==="function")confetti(90);
+ if(typeof sndWin==="function")sndWin();
+ pushLog("🏆 "+L("Auction won: ","Auction jita: ","Auction jeeta: ")+lot.icon+" "+pick(lot.name)+" · "+fmt(a.bid));
+ toast("🏆 "+lot.icon+" <b>"+pick(lot.name)+"</b> "+L("is yours! Fame +","tomar! Fame +","tumhara! Fame +")+lot.fame);
+ after();
+}
+function walkAway(){
+ var b=ensure();if(!b)return;var a=b.auction;
+ if(a.status!=="open")return;
+ a.status="walked";addFame(0,1);
+ a.log.unshift("😌 "+L("Sheru walks away calmly. Respect +1","Sheru shanto vabe chole gelo. Respect +1","Sheru shaanti se chala gaya. Respect +1"));
+ after();
+}
+
+/* ---------- Entry / Drama / Heli / Team / Palace ---------- */
+function doEntry(i){
+ var b=ensure();if(!b||b.entryDay===S.day)return;
+ var scene=ENTRIES[((S.day||1)-1)%ENTRIES.length],c=scene.choices[i];
+ if(c.minLvl&&lvl()<c.minLvl){toast("🔒 Level "+c.minLvl+" "+L("needed","lagbe","chahiye"));return;}
+ if(c.palaceId&&b.palaces[c.palaceId]){toast("✈️ "+L("Airport already yours!","Airport age thekei tomar!","Airport pehle se tumhara hai!"));return;}
+ var cost=c.cost>=1000000000?c.cost:Math.round(c.cost*(0.6+lvl()*0.4));
+ if(!payCost(cost))return;
+ b.entryDay=S.day;
+ var guardBonus=teamCount()>0&&cost>0?2:0;
+ addFame(c.fame+guardBonus,c.respect);
+ if(c.happy&&typeof addHappy==="function")addHappy(c.happy);
+ if(c.palaceId)b.palaces[c.palaceId]=1;
+ if(cost>=300000&&typeof confetti==="function")confetti(80);
+ pushLog(scene.icon+" "+pick(c.line)+" · Fame +"+(c.fame+guardBonus));
+ toast(scene.icon+" <b>"+L("Boss Entry done!","Boss Entry sesh!","Boss Entry ho gaya!")+"</b> Fame +"+(c.fame+guardBonus)+" · Respect +"+c.respect);
+ after();
+}
+function doDrama(kind){
+ var b=ensure();if(!b||b.dramaDay===S.day)return;
+ var d=DRAMAS[((S.day||1)-1)%DRAMAS.length];
+ var full=Math.round(d.base*(0.6+lvl()*0.5));
+ var cost=kind==="full"?full:kind==="half"?Math.round(full/2):0;
+ if(!payCost(cost))return;
+ b.dramaDay=S.day;
+ if(kind==="full"){addFame(2,4);if(S.familyHappy!==undefined)S.familyHappy=clamp100(S.familyHappy+8);
+  if(typeof addHappy==="function")addHappy(4);}
+ else if(kind==="half"){addFame(1,2);if(S.familyHappy!==undefined)S.familyHappy=clamp100(S.familyHappy+3);
+  if(typeof addHappy==="function")addHappy(1);}
+ else{addFame(0,-2);if(S.familyHappy!==undefined)S.familyHappy=clamp100(S.familyHappy-7);
+  if(typeof addHappy==="function")addHappy(-3);}
+ pushLog(d.icon+" "+pick(d.title)+" — "+(kind==="refuse"?L("postponed, family sad 😢","pichiye gelo, poribar dukkho pelo 😢","taal diya, parivar dukhi 😢")
+   :L("family happy ❤️","poribar khushi ❤️","parivar khush ❤️")+" · "+fmt(cost)));
+ toast(d.icon+" <b>"+pick(d.title)+"</b> — "+(kind==="refuse"
+   ?L("Money saved, but family is sad.","Taka bachlo, kintu poribar dukkho pelo.","Paisa bacha, lekin parivar dukhi hai.")
+   :L("Family is happy, Boss! ❤️","Poribar khushi, Boss! ❤️","Parivar khush hai, Boss! ❤️")));
+ after();
+}
+function doHeli(id){
+ var b=ensure();if(!b||b.heliDay===S.day)return;
+ var h=HELI.filter(function(x){return x.id===id;})[0];if(!h)return;
+ if(!payCost(h.cost))return;
+ b.heliDay=S.day;b.heliCount=(b.heliCount||0)+1;
+ addFame(h.fame,2);if(typeof addHappy==="function")addHappy(h.happy);
+ if(typeof confetti==="function")confetti(120);
+ var rain=document.createElement("div");rain.className="moneyRain";
+ rain.innerHTML="💸💵💸💵💸💵💸💵💸💵";document.body.appendChild(rain);
+ setTimeout(function(){rain.remove();},3200);
+ pushLog("🚁💸 "+pick(h.name)+" · "+fmt(h.cost)+" · Fame +"+h.fame);
+ toast("🚁💸 <b>"+pick(h.name)+"</b>! "+L("Whole city saw it. Fame +","Puro sohor dekhlo. Fame +","Poora sheher ne dekha. Fame +")+h.fame);
+ after();
+}
+function hireGuard(id){
+ var b=ensure();if(!b)return;
+ var g=GUARD_TEAM.filter(function(x){return x.id===id;})[0];if(!g)return;
+ if((b.team[id]||0)>=g.max){toast("🛡️ "+L("Team full for this tier","Ei tier e team full","Is tier me team full hai"));return;}
+ if(!payCost(g.price))return;
+ b.team[id]=(b.team[id]||0)+1;addFame(2,g.respect);
+ if(typeof addXp==="function")addXp(8);
+ pushLog(g.icon+" "+pick(g.name)+" "+L("joined the team","team e jog dilo","team me shamil hua"));
+ toast(g.icon+" <b>"+pick(g.name)+"</b> "+L("joined! Daily salary ","jog dilo! Daily salary ","shamil hua! Daily salary ")+fmt(teamSalary()));
+ after();
+}
+function paySalary(){
+ var b=ensure();if(!b||b.payDay===S.day||teamCount()===0)return;
+ if(!payCost(teamSalary()))return;
+ b.payDay=S.day;addFame(0,2);
+ toast("🛡️ "+L("Guard team salary paid. Respect +2","Guard team er salary dewa hoise. Respect +2","Guard team ki salary di gayi. Respect +2"));
+ after();
+}
+function buyPalace(id){
+ var b=ensure();if(!b)return;
+ var p=PALACES.filter(function(x){return x.id===id;})[0];if(!p||b.palaces[id])return;
+ if(!payCost(p.price))return;
+ b.palaces[id]=1;addFame(p.fame,p.respect);
+ if(typeof addXp==="function")addXp(20);
+ if(typeof confetti==="function")confetti(100);
+ pushLog(p.icon+" "+pick(p.name)+" "+L("bought! Daily rent ","kena hoise! Daily bhara ","kharida! Daily kiraya ")+fmt(p.rent));
+ toast(p.icon+" <b>"+pick(p.name)+"</b> "+L("is yours, Boss!","tomar, Boss!","tumhara hai, Boss!"));
+ after();
+}
+function claimSponsor(){
+ var b=ensure();if(!b||b.sponsorDay===S.day)return;
+ var amt=sponsorAmt();
+ if(amt<=0){toast("🌟 "+L("Fame barale sponsor taka asbe. Auction/entry/helicopter koro!","Fame barale sponsor taka asbe. Auction/entry/helicopter koro!","Fame badhao, sponsor paisa aayega. Auction/entry/helicopter karo!"));return;}
+ b.sponsorDay=S.day;earn(amt);
+ if(typeof sndCoin==="function")sndCoin();
+ toast("🌟 "+L("Sponsor + palace rent: ","Sponsor + palace bhara: ","Sponsor + palace kiraya: ")+"<b>"+fmt(amt)+"</b>");
+ after();
+}
+function claimGarage(goal){
+ var b=ensure();if(!b||b.garageClaimed[goal])return;
+ if(cnt(S.cars)<goal)return;
+ b.garageClaimed[goal]=1;addFame(goal*2,goal);
+ if(typeof confetti==="function")confetti(70);
+ toast("🚗 "+L("Garage goal done: ","Garage goal sesh: ","Garage goal khatam: ")+goal+" "+L("cars! Fame +","gari! Fame +","car! Fame +")+(goal*2));
+ after();
+}
+
+/* ---------- UI ---------- */
+function meter(label,val,icon){
+ return '<div class="blMeter"><span>'+icon+" "+label+' <b>'+val+'/100</b></span>'+
+  '<div class="blBar"><i style="width:'+val+'%"></i></div></div>';}
+function card(title,body){return '<div class="blCard"><h3>'+title+'</h3>'+body+'</div>';}
+function btn(attrs,label,cls,dis){return '<button class="blBtn '+(cls||"")+'" '+attrs+(dis?" disabled":"")+'>'+label+'</button>';}
+
+function render(){
+ var b=ensure();if(!b)return;
+ renderStrip(b);
+ var panel=document.getElementById("panel-bosslife");if(!panel)return;
+ var a=b.auction,lot=lotById(a.lotId);
+ var entry=ENTRIES[((S.day||1)-1)%ENTRIES.length];
+ var drama=DRAMAS[((S.day||1)-1)%DRAMAS.length];
+ var dramaFull=Math.round(drama.base*(0.6+lvl()*0.5));
+ var html='<div class="blHero"><div class="blLion">🦁<span>🕶️⛓️</span></div>'+
+  '<h2>👑 '+L("Boss Life","Boss Life","Boss Life")+'</h2>'+
+  '<p>'+L("White suit, gold chain, calm lion. Win auctions, make entries, grow fame — fame brings sponsor income.",
+          "Sada suit, gold chain, shanto singho. Auction jito, entry dao, fame barao — fame diye sponsor income asbe.",
+          "Safed suit, gold chain, shaant sher. Auction jeeto, entry do, fame badhao — fame se sponsor income aayega.")+'</p>'+
+  '<p class="blTier">'+fameTier(b.fame)+' · Level '+lvl()+' · 💰 '+fmt(S.balance)+'</p>'+
+  meter(L("Fame","Fame","Fame"),b.fame,"🌟")+meter(L("Respect","Somman","Izzat"),b.respect,"🙏")+
+  '<p class="blSmall">'+L("Fame drops -1 every day — stay active. Respect makes rivals fear you at auction.",
+    "Fame protidin -1 kome — active thako. Respect diye rival auction e voy pay.",
+    "Fame har din -1 kam hota hai — active raho. Izzat se rival auction me darta hai.")+'</p>'+
+  btn('data-bl="sponsor"',b.sponsorDay===S.day
+    ?"✅ "+L("Sponsor claimed today","Ajker sponsor newa hoise","Aaj ka sponsor le liya")
+    :"🌟 "+L("Claim Sponsor + Palace Rent: ","Sponsor + Palace Bhara Nao: ","Sponsor + Palace Kiraya Lo: ")+fmt(sponsorAmt()),
+    "gold",b.sponsorDay===S.day)+
+  '<p class="blSmall">'+L("Formula: (Fame×120 + Respect×80) × Level + palace rent. Once a day.",
+    "Hisab: (Fame×120 + Respect×80) × Level + palace bhara. Protidin ekbar.",
+    "Hisab: (Fame×120 + Respect×80) × Level + palace kiraya. Har din ek baar.")+'</p></div>';
+
+ /* Auction */
+ var auc='<p class="blLot">'+lot.icon+' <b>'+pick(lot.name)+'</b></p><p>'+pick(lot.desc)+'</p>'+
+  '<p>'+L("Start dam","Start dam","Shuru daam")+': <b>'+fmt(lot.base)+'</b> · '+L("Win hole Fame +","Jitle Fame +","Jeetne par Fame +")+lot.fame+
+  ' · Respect +'+lot.respect+'</p>'+
+  '<p>'+L("Rival","Rival","Rival")+': <b>'+a.rival+'</b> · '+
+  (a.bid?L("Ekhn bid","Ekhn bid","Abhi bid")+': <b>'+fmt(a.bid)+'</b> ('+(a.leader==="you"?"🦁 Sheru":a.rival)+')'
+        :L("Ekhono bid hoy nai","Ekhono bid hoy nai","Abhi bid nahi hui"))+'</p>';
+ if(a.status==="open"){
+  var next=Math.max(a.bid+Math.max(1000,Math.round(lot.base*0.1)),lot.base);
+  auc+='<div class="blRow">'+
+   btn('data-bl="bid" data-amt="'+next+'"',"🦁 "+L("Bid ","Bid ","Bid ")+fmt(next),"green",S.balance<next)+
+   btn('data-bl="bid" data-amt="'+Math.round(next*1.5)+'"',"🔥 "+L("Big Bid ","Boro Bid ","Badi Bid ")+fmt(Math.round(next*1.5)),"",S.balance<Math.round(next*1.5))+
+   btn('data-bl="gop" data-amt="'+Math.max(next*2,lot.base*2)+'"',"👑 'Gop Gop Dollars!' "+fmt(Math.max(next*2,lot.base*2)),"gold",S.balance<Math.max(next*2,lot.base*2))+
+   btn('data-bl="walk"',"😌 "+L("Walk Away (Respect +1)","Chole Jao (Respect +1)","Chale Jao (Respect +1)"))+'</div>'+
+   '<p class="blSmall">'+L("Money is charged only if you win. A guard team can scare rivals early (power ",
+     "Bid jitle tobei taka katbe. Guard team thakle rival agei voy pete pare (power ",
+     "Bid jeetne par hi paisa katega. Guard team ho to rival pehle dar sakta hai (power ")+teamPower()+').</p>';
+ }else if(a.status==="won-pending"){
+  auc+='<div class="blRow">'+btn('data-bl="claimwin"',"🏆 "+L("Pay & Take It: ","Taka Diye Nao: ","Paisa Dekar Lo: ")+fmt(a.bid),"gold",S.balance<a.bid)+'</div>';
+ }else{
+  auc+='<p><b>'+(a.status==="won"?"🏆 "+L("Won today! Kal notun lot asbe.","Ajke jita hoise! Kal notun lot asbe.","Aaj jeeta! Kal naya lot aayega.")
+    :"😌 "+L("Ajker auction sesh. Kal notun lot.","Ajker auction sesh. Kal notun lot.","Aaj ka auction khatam. Kal naya lot."))+'</b></p>';
+ }
+ if(a.log.length)auc+='<div class="blLog">'+a.log.map(function(x){return "<div>"+x+"</div>";}).join("")+'</div>';
+ html+=card("🔨 "+L("Auction House — Bid Against Rivals","Auction House — Rival er Sathe Bid","Auction House — Rival ke Saath Bid"),auc);
+
+ /* Boss Entry */
+ var ent='<p>'+entry.icon+' <b>'+pick(entry.title)+'</b></p><p>'+pick(entry.scene)+'</p>';
+ if(b.entryDay===S.day)ent+='<p><b>✅ '+L("Ajker entry sesh. Kal notun scene.","Ajker entry sesh. Kal notun scene.","Aaj ki entry khatam. Kal naya scene.")+'</b></p>';
+ else ent+='<div class="blCol">'+entry.choices.map(function(c,i){
+   var cost=c.cost>=1000000000?c.cost:Math.round(c.cost*(0.6+lvl()*0.4));
+   var lock=c.minLvl&&lvl()<c.minLvl;
+   return btn('data-bl="entry" data-i="'+i+'"',pick(c.line)+
+     (cost?" · "+fmt(cost):" · "+L("Free","Free","Free"))+
+     ' · Fame +'+c.fame+' · Respect +'+c.respect+(lock?" 🔒 Lv"+c.minLvl:""),
+     i===0?"green":"",lock||S.balance<cost);}).join("")+'</div>'+
+  '<p class="blSmall">'+L("With a guard team, paid entries get Fame +2 bonus.","Guard team thakle paid entry te Fame +2 bonus.","Guard team ho to paid entry par Fame +2 bonus.")+'</p>';
+ html+=card("🎬 "+L("Boss Entry — Dialogue Choice","Boss Entry — Dialogue Choice","Boss Entry — Dialogue Choice"),ent);
+
+ /* Bodyguard team */
+ var team='<p>🛡️ '+L("Team power","Team power","Team power")+': <b>'+teamPower()+'</b> · '+
+  L("Daily salary","Daily salary","Daily salary")+': <b>'+fmt(teamSalary())+'</b></p><div class="blGrid">'+
+  GUARD_TEAM.map(function(g){
+   var own=b.team[g.id]||0;
+   return '<div class="blItem"><div class="blIcon">'+g.icon+'</div><b>'+pick(g.name)+'</b>'+
+    '<p>'+pick(g.desc)+'</p><p>'+L("Ache","Ache","Hai")+': '+own+'/'+g.max+' · Power +'+g.power+
+    ' · '+L("Salary","Salary","Salary")+' '+fmt(g.salary)+'/'+L("day","din","din")+'</p>'+
+    btn('data-bl="guard" data-id="'+g.id+'"',own>=g.max?"✅ Full":"➕ "+L("Hire ","Nao ","Rakho ")+fmt(g.price),
+      "green",own>=g.max||S.balance<g.price)+'</div>';}).join("")+'</div>';
+ if(teamCount()>0)team+='<div class="blRow">'+btn('data-bl="salary"',
+   b.payDay===S.day?"✅ "+L("Salary paid today","Ajker salary dewa hoise","Aaj ki salary di gayi")
+   :"💸 "+L("Pay Team Salary: ","Team Salary Dao: ","Team Salary Do: ")+fmt(teamSalary())+" (Respect +2)",
+   "gold",b.payDay===S.day||S.balance<teamSalary())+'</div>'+
+   '<p class="blSmall">'+L("Skip salary and Respect drops -2 next day.","Salary na dile porer din Respect -2.","Salary na do to agle din Izzat -2.")+'</p>';
+ html+=card("🕶️ "+L("Bodyguard Team","Bodyguard Team","Bodyguard Team"),team);
+
+ /* Palace + Garage collection */
+ var pal='<div class="blGrid">'+PALACES.map(function(p){
+   var own=!!b.palaces[p.id];
+   return '<div class="blItem'+(own?" owned":"")+'"><div class="blIcon">'+p.icon+'</div><b>'+pick(p.name)+'</b>'+
+    '<p>'+pick(p.desc)+'</p><p>'+L("Daily bhara","Daily bhara","Daily kiraya")+' '+fmt(p.rent)+' · Fame +'+p.fame+'</p>'+
+    btn('data-bl="palace" data-id="'+p.id+'"',own?"✅ "+L("Yours","Tomar","Tumhara"):L("Buy ","Kino ","Kharido ")+fmt(p.price),
+      own?"":"gold",own||S.balance<p.price)+'</div>';}).join("")+'</div>'+
+  '<h4>🚗 '+L("Garage Collection Goal","Garage Collection Goal","Garage Collection Goal")+
+  ' — '+cnt(S.cars)+' '+L("cars","gari","car")+'</h4><div class="blRow">'+
+  GARAGE_GOALS.map(function(g){
+   var done=cnt(S.cars)>=g,claimed=b.garageClaimed[g];
+   return btn('data-bl="garage" data-goal="'+g+'"',
+     (claimed?"✅ ":done?"🎁 ":"🔒 ")+g+" "+L("cars","gari","car")+" · Fame +"+(g*2),
+     done&&!claimed?"green":"",!done||claimed);}).join("")+'</div>'+
+  '<p class="blSmall">'+L("Mot collection (auction + palace + gari): ","Mot collection (auction + palace + gari): ","Kul collection (auction + palace + car): ")+
+  '<b>'+collectionCount()+'</b>'+(cnt(b.won)?" · 🏆 "+Object.keys(b.won).map(function(k){
+    var l=lotById(k);return l?l.icon+" "+pick(l.name)+(b.won[k]>1?" ×"+b.won[k]:""):k;}).join(", "):"")+'</p>';
+ html+=card("🏰 "+L("Palace & Garage Collection","Palace & Garage Collection","Palace & Garage Collection"),pal);
+
+ /* Helicopter */
+ var heli='<p>'+L("Throw money from the helicopter — the whole city will see, fame will rise. But the money never comes back, Boss!",
+   "Helicopter theke taka uriye dao — puro sohor dekhbe, fame barbe. Kintu taka ferot asbe na, Boss!",
+   "Helicopter se paisa udao — poora sheher dekhega, fame badhega. Lekin paisa wapas nahi aayega, Boss!")+'</p>';
+ if(b.heliDay===S.day)heli+='<p><b>✅ '+L("Ajke helicopter ghure geche. Kal abar.","Ajke helicopter ghure geche. Kal abar.","Aaj helicopter ghoom gaya. Kal phir.")+'</b></p>';
+ else heli+='<div class="blRow">'+HELI.map(function(h){
+   return btn('data-bl="heli" data-id="'+h.id+'"',h.icon+" "+pick(h.name)+" · "+fmt(h.cost)+" · Fame +"+h.fame,
+     "gold",S.balance<h.cost);}).join("")+'</div>';
+ html+=card("🚁 "+L("Helicopter Money Throw","Helicopter Taka Ura","Helicopter Paisa Udana"),heli);
+
+ /* Family drama */
+ var fam='<p>'+drama.icon+' <b>'+pick(drama.title)+'</b></p><p>'+pick(drama.scene)+'</p>'+
+  '<p>❤️ '+L("Poribarer khushi","Poribarer khushi","Parivar ki khushi")+': <b>'+
+  Math.round(S.familyHappy!==undefined?S.familyHappy:S.happiness||0)+'%</b></p>';
+ if(b.dramaDay===S.day)fam+='<p><b>✅ '+L("Ajker poribarer siddhanto newa hoise.","Ajker poribarer siddhanto newa hoise.","Aaj ka parivar faisla ho gaya.")+'</b></p>';
+ else fam+='<div class="blCol">'+
+  btn('data-bl="drama" data-kind="full"',"❤️ "+L("Full dao: ","Puro dao: ","Poora do: ")+fmt(dramaFull)+" · "+L("Family happy +8, Respect +4","Poribar khushi +8, Respect +4","Parivar khush +8, Izzat +4"),"green",S.balance<dramaFull)+
+  btn('data-bl="drama" data-kind="half"',"🤝 "+L("Half dao: ","Ordhek dao: ","Aadha do: ")+fmt(Math.round(dramaFull/2))+" · "+L("Family happy +3","Poribar khushi +3","Parivar khush +3"),"",S.balance<Math.round(dramaFull/2))+
+  btn('data-bl="drama" data-kind="refuse"',"😔 "+L("Ekhon na (taka bachbe, poribar dukkho pabe)","Ekhon na (taka bachbe, poribar dukkho pabe)","Abhi nahi (paisa bachega, parivar dukhi hoga)"))+'</div>';
+ html+=card("👨‍👩‍👧 "+L("Family Drama — One Choice a Day","Family Drama — Protidin Ekta Siddhanto","Family Drama — Har Din Ek Faisla"),fam);
+
+ if(b.log.length)html+=card("📰 "+L("Boss Life News","Boss Life News","Boss Life News"),
+  '<div class="blLog">'+b.log.map(function(x){return "<div>"+x+"</div>";}).join("")+'</div>');
+
+ if(panel.innerHTML!==html){panel.innerHTML=html;bind(panel);}
+}
+function bind(panel){
+ panel.querySelectorAll("[data-bl]").forEach(function(el){
+  el.onclick=function(){
+   var k=el.getAttribute("data-bl");
+   if(k==="bid")bid(parseInt(el.getAttribute("data-amt"),10),false);
+   else if(k==="gop")bid(parseInt(el.getAttribute("data-amt"),10),true);
+   else if(k==="claimwin")claimWin();
+   else if(k==="walk")walkAway();
+   else if(k==="entry")doEntry(parseInt(el.getAttribute("data-i"),10));
+   else if(k==="drama")doDrama(el.getAttribute("data-kind"));
+   else if(k==="heli")doHeli(el.getAttribute("data-id"));
+   else if(k==="guard")hireGuard(el.getAttribute("data-id"));
+   else if(k==="salary")paySalary();
+   else if(k==="palace")buyPalace(el.getAttribute("data-id"));
+   else if(k==="sponsor")claimSponsor();
+   else if(k==="garage")claimGarage(parseInt(el.getAttribute("data-goal"),10));
+  };});
+}
+function renderStrip(b){
+ var home=document.getElementById("panel-home");if(!home)return;
+ var strip=document.getElementById("bossStrip");
+ if(!strip){strip=document.createElement("button");strip.id="bossStrip";home.appendChild(strip);
+  strip.onclick=function(){var t=document.querySelector('.tab-btn[data-tab="bosslife"]');if(t)t.click();
+   window.scrollTo({top:0,behavior:"smooth"});};}
+ var txt="👑 "+L("Boss Life","Boss Life","Boss Life")+" · 🌟 Fame "+b.fame+" · 🙏 Respect "+b.respect+
+  " · 🔨 "+L("Auction / Entry / Palace","Auction / Entry / Palace","Auction / Entry / Palace")+" ➡️";
+ if(strip.textContent!==txt)strip.textContent=txt;
+}
+function makePanel(){
+ if(document.getElementById("panel-bosslife"))return;
+ var nav=document.querySelector(".tabs");if(!nav)return;
+ var btn=document.createElement("button");btn.className="tab-btn";
+ btn.setAttribute("data-tab","bosslife");btn.textContent="👑 Boss Life";nav.appendChild(btn);
+ var sec=document.createElement("section");sec.className="panel";sec.id="panel-bosslife";
+ var after=document.getElementById("panel-boss");
+ if(after&&after.parentNode)after.parentNode.insertBefore(sec,after.nextSibling);
+ else{var wrap=document.querySelector(".wrap");if(wrap)wrap.appendChild(sec);}
+ btn.onclick=function(){
+  document.querySelectorAll(".tab-btn").forEach(function(x){x.classList.remove("active");});
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active");});
+  btn.classList.add("active");sec.classList.add("active");render();
+  window.scrollTo({top:0,behavior:"smooth"});
+  document.querySelectorAll("#bottomNav button").forEach(function(x){x.classList.remove("on");});};
+}
+makePanel();
+var _raBL=window.renderAll;
+window.renderAll=function(p){_raBL(p);setTimeout(render,70);};
+setInterval(function(){makePanel();
+ var p=document.getElementById("panel-bosslife");
+ if(p&&p.classList.contains("active"))render();
+ else if(typeof S!=="undefined"&&S){var b=ensure();if(b)renderStrip(b);}},2500);
+setTimeout(render,900);
+window.SHERU_BOSS_LIFE={render:render,ensure:ensure,
+ state:function(){return typeof S!=="undefined"&&S?S.bossLife:null;}};
+})();

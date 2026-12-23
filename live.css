@@ -48,3 +48,85 @@ body{background:linear-gradient(180deg,#0d1f16,#f4f1e6 340px)!important;padding-
 #tutorial .start{background:#16a34a;color:#fff}#tutorial .skip{background:#eef2ee;color:#17251c}
 .autoNote{background:#e8f7ee;border:1.5px solid #16a34a;color:#14532d;border-radius:14px;padding:10px 14px;font-weight:800;margin:10px 0;text-align:center}
 @media(max-width:640px){.menuGrid{grid-template-columns:repeat(3,1fr)}#bottomNav button{font-size:.74rem}}
+
+/* === Clean Home === */
+#panel-home{max-width:760px;margin:0 auto}
+#panel-home .home-hero{padding:16px 18px;margin:10px 0}
+#panel-home .home-stats{grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+#panel-home .hstat{padding:10px 6px}
+#panel-home .calc-box{padding:13px 15px;margin:10px 0}
+#homeQuick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+#homeQuick button{border:0;border-radius:16px;padding:15px 6px;font-weight:900;font-size:.92rem;background:#14532d;color:#ffd75e;box-shadow:0 6px 16px rgba(20,83,45,.25);cursor:pointer}
+#homeQuick button:nth-child(2){background:#f2b705;color:#17251c}
+#homeQuick button:nth-child(3){background:#fff;color:#14532d;border:2px solid #14532d;box-shadow:none}
+#growCard.growShort,#funCard{padding:13px 15px;margin:10px 0}
+#growCard.growShort h3,#funCard h3{margin:0 0 8px;font-size:1.05rem}
+#panel-more{max-width:760px;margin:0 auto}
+@media(max-width:640px){#homeQuick button{font-size:.82rem;padding:14px 4px}}
+#realClock{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;background:#0d1f16;color:#eafff1;border-radius:16px;padding:11px 14px;margin:10px 0;font-size:.86rem;font-weight:700}
+#realClock b{color:#ffd75e}
+#btnNextDay{display:none!important}
+
+/* === Clean Menu v2 grouped + big buttons === */
+#menuDrawer .sheet{padding:16px 14px 100px}
+.menuHead{display:flex;justify-content:space-between;align-items:center}
+.menuHead h3{margin:0;font-size:1.3rem}
+#menuClose{border:0;background:#0d1f16;color:#ffd75e;width:40px;height:40px;border-radius:50%;font-size:1.05rem;font-weight:900;cursor:pointer}
+#menuSearch{width:100%;box-sizing:border-box;padding:14px 16px;margin:12px 0 10px;border:2px solid #e3dcc4;border-radius:16px;font-size:1rem;background:#fff}
+.menuGuide{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 6px}
+.menuGuide button{border:0;border-radius:14px;padding:12px 2px;background:#14532d;color:#ffd75e;font-weight:900;font-size:.82rem;cursor:pointer}
+.menuCat h4{margin:16px 2px 8px;font-size:1.05rem;color:#14532d}
+.menuGrid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.menuGrid2 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid #e3dcc4;background:#fff;border-radius:18px;padding:14px;min-height:86px;cursor:pointer;color:#17251c}
+.menuGrid2 button .mi{font-size:1.55rem;line-height:1}
+.menuGrid2 button b{font-size:1rem}
+.menuGrid2 button small{color:#6b7a6e;font-weight:600;font-size:.8rem}
+.menuGrid2 button.on{background:#0d1f16;color:#ffd75e;border-color:#0d1f16}
+.menuGrid2 button.on small{color:#cfe3d5}
+#bottomNav button{font-size:.8rem;padding:10px 2px;line-height:1.25}
+#homeQuick button{min-height:58px;font-size:.95rem}
+@media(max-width:640px){.menuGuide{grid-template-columns:repeat(2,1fr)}#bottomNav button{font-size:.76rem}}
+/* hero compact: home first screen ei balance/action */
+.hero{padding:10px 12px 4px!important}
+.hero p{display:none!important}
+.hero h1{font-size:1.45rem!important;margin:6px 0!important}
+.avatar-ring{width:84px!important;height:84px!important}
+.avatar-ring svg{width:80px!important;height:80px!important}
+.stats{gap:8px!important;margin:8px 0!important}
+.stat{padding:10px 6px!important}
+
+/* === Boss Life: auction/entry/team/palace/heli/family/fame === */
+#panel-bosslife{max-width:760px;margin:0 auto;padding:0 4px}
+#bossStrip{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 12px;border:2px solid #f2b705;border-radius:16px;background:linear-gradient(135deg,#fffdf4,#fff3cd);color:#17251c;font-weight:900;font-size:.92rem;cursor:pointer;text-align:center;box-shadow:0 6px 16px rgba(242,183,5,.25)}
+.blHero{background:linear-gradient(150deg,#ffffff 0%,#fff8e1 55%,#ffe9a8 100%);border:2.5px solid #f2b705;border-radius:22px;padding:18px 16px;margin:12px 0;text-align:center;box-shadow:0 10px 26px rgba(242,183,5,.28)}
+.blHero h2{margin:4px 0;font-size:1.6rem;color:#14532d}
+.blHero p{margin:6px 0;color:#3d4a40;font-weight:600}
+.blLion{font-size:3.6rem;line-height:1.1}
+.blLion span{display:block;font-size:1.5rem;letter-spacing:2px}
+.blTier{font-weight:900!important;color:#6b4e00!important;font-size:1.02rem}
+.blMeter{display:flex;align-items:center;gap:10px;margin:8px 0;text-align:left;font-weight:800;color:#17251c}
+.blMeter span{min-width:128px}
+.blBar{flex:1;background:#e9e2c9;border-radius:99px;height:15px;overflow:hidden}
+.blBar i{display:block;height:100%;background:linear-gradient(90deg,#22b364,#f2b705);border-radius:99px;transition:width .5s}
+.blSmall{font-size:.82rem;color:#6b7a6e;font-weight:600}
+.blCard{background:#fff;border:1.5px solid #e9e2c9;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 6px 20px rgba(20,40,25,.07)}
+.blCard h3{margin:0 0 10px;font-size:1.12rem;color:#14532d}
+.blCard h4{margin:16px 0 8px;color:#14532d}
+.blCard p{margin:6px 0;color:#2c3a30;font-weight:600}
+.blLot{font-size:1.15rem}
+.blRow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.blCol{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
+.blBtn{flex:1 1 auto;border:2px solid #14532d;background:#fff;color:#14532d;border-radius:14px;padding:13px 12px;font-weight:900;font-size:.93rem;cursor:pointer;min-height:50px;text-align:center}
+.blBtn.green{background:#16a34a;border-color:#16a34a;color:#fff}
+.blBtn.gold{background:linear-gradient(135deg,#f2b705,#ffd75e);border-color:#d9a400;color:#17251c}
+.blBtn:disabled{opacity:.45;cursor:not-allowed}
+.blCol .blBtn{text-align:left}
+.blGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.blItem{border:1.5px solid #e9e2c9;border-radius:16px;padding:13px;background:#fffdf4;display:flex;flex-direction:column;gap:4px}
+.blItem.owned{border-color:#f2b705;background:#fff8e1}
+.blItem .blBtn{margin-top:auto;width:100%}
+.blIcon{font-size:1.9rem;line-height:1.15}
+.blLog{background:#0d1f16;color:#eafff1;border-radius:14px;padding:11px 13px;margin:10px 0;font-weight:700;font-size:.9rem;display:grid;gap:5px}
+.moneyRain{position:fixed;top:-40px;left:0;right:0;z-index:9997;text-align:center;font-size:2.1rem;letter-spacing:14px;pointer-events:none;animation:moneyFall 3.1s ease-in forwards}
+@keyframes moneyFall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(105vh);opacity:.15}}
+@media(max-width:640px){.blGrid{grid-template-columns:1fr}.blMeter span{min-width:104px;font-size:.88rem}.blLion{font-size:3rem}}
